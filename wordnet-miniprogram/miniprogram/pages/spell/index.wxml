@@ -60,8 +60,8 @@
         </view>
         <text class="spell-definition-zh" wx:if="{{current.definitionZh}}">{{current.definitionZh}}</text>
         <text class="spell-feedback {{correct ? 'good' : 'bad'}}">{{feedback}}</text>
-        <view class="spell-replay" bindtap="replay">
-          <view class="speaker-icon"><view class="speaker-wave"></view></view>
+        <view class="spell-replay {{speaking ? 'playing' : ''}}" bindtap="replay">
+          <view class="speaker-icon"><view class="speaker-wave speaker-wave-static"></view><view class="speaker-wave speaker-wave-1"></view><view class="speaker-wave speaker-wave-2"></view><view class="speaker-wave speaker-wave-3"></view></view>
           <text>{{accentLabel}}</text>
           <text class="replay-ipa" wx:if="{{current.ipa}}">/{{current.ipa}}/</text>
         </view>
@@ -71,9 +71,9 @@
     <view class="spell-bottom">
       <view class="spell-actions">
         <view class="circle-button ghost" bindtap="home">×</view>
-        <view class="circle-button" wx:if="{{!checked && mode === 'listen'}}" bindtap="replay"><view class="speaker-icon circle-speaker"><view class="speaker-wave"></view></view></view>
+        <view class="circle-button {{speaking ? 'playing' : ''}}" wx:if="{{!checked && mode === 'listen'}}" bindtap="replay"><view class="speaker-icon circle-speaker"><view class="speaker-wave speaker-wave-static"></view><view class="speaker-wave speaker-wave-1"></view><view class="speaker-wave speaker-wave-2"></view><view class="speaker-wave speaker-wave-3"></view></view></view>
         <view class="circle-button" wx:if="{{!checked && mode === 'spell'}}" bindtap="showHint">?</view>
-        <view class="circle-button" wx:if="{{checked}}" bindtap="replay"><view class="speaker-icon circle-speaker"><view class="speaker-wave"></view></view></view>
+        <view class="circle-button {{speaking ? 'playing' : ''}}" wx:if="{{checked}}" bindtap="replay"><view class="speaker-icon circle-speaker"><view class="speaker-wave speaker-wave-static"></view><view class="speaker-wave speaker-wave-1"></view><view class="speaker-wave speaker-wave-2"></view><view class="speaker-wave speaker-wave-3"></view></view></view>
         <view class="circle-button primary" wx:if="{{!checked}}" bindtap="check">✓</view>
         <view class="circle-button primary" wx:else bindtap="next">→</view>
       </view>

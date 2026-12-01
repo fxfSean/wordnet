@@ -41,5 +41,14 @@ button::after {border:none}
 .speaker-icon {position:relative;display:inline-block;width:30rpx;height:26rpx;flex:none;color:#E08A4A;vertical-align:middle}
 .speaker-icon::before {content:"";position:absolute;left:0;top:8rpx;width:9rpx;height:10rpx;border-radius:2rpx;background:currentColor}
 .speaker-icon::after {content:"";position:absolute;left:7rpx;top:3rpx;width:0;height:0;border-top:10rpx solid transparent;border-bottom:10rpx solid transparent;border-left:12rpx solid currentColor}
-.speaker-wave {position:absolute;right:1rpx;top:5rpx;width:9rpx;height:16rpx;border-right:2rpx solid currentColor;border-radius:0 999rpx 999rpx 0}
+.speaker-wave {position:absolute;right:0;top:50%;border-right:2rpx solid currentColor;border-radius:0 999rpx 999rpx 0;transform:translateY(-50%);transform-origin:left center;opacity:0}
+.speaker-wave-static {width:8rpx;height:14rpx;opacity:.75}
+.speaker-wave-1 {width:7rpx;height:12rpx}
+.speaker-wave-2 {width:10rpx;height:18rpx}
+.speaker-wave-3 {width:13rpx;height:24rpx}
+.playing .speaker-wave-static {opacity:0}
+.playing .speaker-wave-1 {animation:speakerWave 1.15s ease-out infinite}
+.playing .speaker-wave-2 {animation:speakerWave 1.15s ease-out .18s infinite}
+.playing .speaker-wave-3 {animation:speakerWave 1.15s ease-out .36s infinite}
+@keyframes speakerWave {0% {opacity:0;transform:translateY(-50%) translateX(-2rpx) scale(.55)} 30% {opacity:.9} 100% {opacity:0;transform:translateY(-50%) translateX(4rpx) scale(1.2)}}
 .theme-light .speaker-icon {color:#C05A2E}

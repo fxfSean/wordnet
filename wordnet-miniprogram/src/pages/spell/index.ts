@@ -1,6 +1,6 @@
 import {books, bookById, cardByKey, cardsFor, type Card} from "../../catalog";
 import {readState, writeState} from "../../local-store";
-import {playEffect, playWord, stopAudio} from "../../audio";
+import {playEffect, playWord, stopAudio, subscribeAudioState} from "../../audio";
 import {ensureBookPackage} from "../../book-packages";
 import {ensureContentPackage} from "../../content-package";
 import {applyChrome, themeClass, toggleTheme} from "../../theme";
@@ -30,6 +30,8 @@ function positionLabel(index: number, total: number): string {
   return total ? (index + 1) + " / " + total : "0 / 0";
 }
 
+let audioOff: (() => void) | undefined;
+
 Page({
   data: {
     mode: "spell" as "spell" | "listen", queue: [] as Card[], index: 0,
@@ -37,11 +39,13 @@ Page({
     feedback: "", total: 0, completed: 0, correctCount: 0, progressPercent: 0,
     accent: "us", empty: "No cards in this range.",
     theme: "dark" as Theme, themeClass: "theme-dark",
-    soundEffects: true, positionLabel: "0 / 0",
+    soundEffects: true, positionLabel: "0 / 0", speaking: false,
     segments: [] as Segment[], attempt: [] as AttemptSegment[], answer: [] as AttemptSegment[],
     hint: "", rootHint: "", hintShown: false, saved: false,
   },
   onLoad(options: {mode?: string}) {
+    audioOff?.();
+    audioOff = subscribeAudioState(kind => this.setData({speaking: kind === "word"}));
     this.setData({mode: options.mode === "listen" ? "listen" : "spell"});
     this.load();
     ensureBookPackage(readState().book).then(loaded => {
@@ -85,11 +89,13 @@ Page({
     if (current && this.data.mode === "listen") this.replay();
   },
   onShow() {
+    audioOff?.();
+    audioOff = subscribeAudioState(kind => this.setData({speaking: kind === "word"}));
     applyChrome(readState().settings.theme, true);
     if (!this.data.queue.length) this.load();
   },
-  onHide() { stopAudio(); },
-  onUnload() { stopAudio(); },
+  onHide() { audioOff?.(); audioOff = undefined; stopAudio(); },
+  onUnload() { audioOff?.(); audioOff = undefined; stopAudio(); },
   refreshSegments() {
     const current = this.data.current;
     if (!current) return;

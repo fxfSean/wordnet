@@ -3,7 +3,7 @@ import {readState, writeState} from "../../local-store";
 import {applyRating, addStudyTime, buildQueue, type StudyState, type Theme} from "../../study";
 import type {Rating} from "../../review";
 import {summaryFor, type SummaryWord} from "../../summary";
-import {playSentence, playWord, stopAudio} from "../../audio";
+import {playSentence, playWord, stopAudio, subscribeAudioState} from "../../audio";
 import {ensureBookPackage} from "../../book-packages";
 import {ensureContentPackage} from "../../content-package";
 import {applyChrome, themeClass, toggleTheme} from "../../theme";
@@ -16,6 +16,7 @@ function unique(values: string[]): string[] {
 }
 
 let timer: ReturnType<typeof setInterval> | undefined;
+let audioOff: (() => void) | undefined;
 let activeEvent = "";
 let activeSince = 0;
 let lastFlush = 0;
@@ -43,13 +44,15 @@ Page({
     detailTabs: [] as TabRow[], activeTab: "phrases" as DetailTab, tabIndex: 0, tabOffset: 0,
     tabWidth: 25, tabInset: 3, hasDetails: false, drawerOpen: false,
     summaryWords: [] as SummaryWord[], summaryMeta: "", expandedKey: "",
-    saved: false, learned: false,
+    saved: false, learned: false, speaking: false,
     theme: "dark" as Theme, themeClass: "theme-dark",
   },
   onLoad(options: {mode?: string}) {
     this.setData({dueOnly: options.mode === "review"});
   },
   onShow() {
+    audioOff?.();
+    audioOff = subscribeAudioState(kind => this.setData({speaking: kind === "word"}));
     this.refresh();
     applyChrome(readState().settings.theme, true);
     ensureBookPackage(readState().book).then(loaded => {
@@ -66,8 +69,8 @@ Page({
       if (!this.data.card) this.refresh();
     }, 5000);
   },
-  onHide() { this.flushTime(); this.stopTimer(); stopAudio(); },
-  onUnload() { this.flushTime(); this.stopTimer(); stopAudio(); },
+  onHide() { audioOff?.(); audioOff = undefined; this.flushTime(); this.stopTimer(); stopAudio(); },
+  onUnload() { audioOff?.(); audioOff = undefined; this.flushTime(); this.stopTimer(); stopAudio(); },
   stopTimer() { if (timer !== undefined) clearInterval(timer); timer = undefined; },
   flushTime() {
     if (!activeSince) return;

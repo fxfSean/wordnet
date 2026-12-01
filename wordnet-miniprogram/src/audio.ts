@@ -8,11 +8,36 @@ type InnerAudio = {
   stop(): void;
   play(): void;
   destroy(): void;
+  onPlay?(callback: () => void): void;
+  onEnded?(callback: () => void): void;
+  onPause?(callback: () => void): void;
   onError?(callback: (error: unknown) => void): void;
 };
 
+export type AudioKind = "word" | "sentence";
+type AudioListener = (kind: AudioKind | null) => void;
+
 let audio: InnerAudio | undefined;
 let failed = false;
+let pendingKind: AudioKind = "word";
+let playingKind: AudioKind | null = null;
+const audioListeners = new Set<AudioListener>();
+
+function emitAudio(kind: AudioKind | null): void {
+  if (playingKind === kind) return;
+  playingKind = kind;
+  for (const listener of audioListeners) listener(kind);
+}
+
+/** Subscribe to word/sentence playback so pages can animate their speaker icon. */
+export function subscribeAudioState(listener: AudioListener): () => void {
+  audioListeners.add(listener);
+  listener(playingKind);
+  return () => {
+    audioListeners.delete(listener);
+  };
+}
+
 export type Effect = "correct" | "wrong";
 const effectPlayers: Partial<Record<Effect, InnerAudio>> = {};
 const effectFiles: Record<Effect, string> = {
@@ -27,7 +52,11 @@ function player(): InnerAudio | undefined {
   audio = factory();
   audio.volume = 1;
   audio.obeyMuteSwitch = false;
+  audio.onPlay?.(() => emitAudio(pendingKind));
+  audio.onEnded?.(() => emitAudio(null));
+  audio.onPause?.(() => emitAudio(null));
   audio.onError?.(() => {
+    emitAudio(null);
     if (failed) return;
     failed = true;
     setTimeout(() => { failed = false; }, 5000);
@@ -45,25 +74,28 @@ export function sentenceAudioUrl(sentence: string): string {
   return sentenceAudioEndpoint + "?lan=en&spd=3&source=web&text=" + encodeURIComponent(sentence);
 }
 
-export function playUrl(url: string): void {
+export function playUrl(url: string, kind: AudioKind = "word"): void {
   if (!url) return;
   const instance = player();
   if (!instance) return;
+  pendingKind = kind;
   try {
     instance.stop();
     instance.src = url;
     instance.play();
+    emitAudio(kind);
   } catch {
+    emitAudio(null);
     wx.showToast({title: "Audio unavailable", icon: "none"});
   }
 }
 
 export function playWord(word: string, accent: Accent): void {
-  playUrl(wordAudioUrl(word, accent));
+  playUrl(wordAudioUrl(word, accent), "word");
 }
 
 export function playSentence(sentence: string): void {
-  playUrl(sentenceAudioUrl(sentence));
+  playUrl(sentenceAudioUrl(sentence), "sentence");
 }
 
 /** Play a short local feedback sound for spelling practice. */
@@ -92,6 +124,7 @@ export function stopAudio(): void {
   } catch {
     // The player may already be released on a previous page.
   }
+  emitAudio(null);
   for (const instance of Object.values(effectPlayers)) {
     try {
       instance?.stop();

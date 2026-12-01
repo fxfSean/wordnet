@@ -4,7 +4,7 @@
 
 P0 版本已加入：
 
-- **单词与例句发音**：英音/美音切换、进入新卡自动播放、例句单独播放；学习卡显示紧凑的 `♪ US / UK` 发音按钮和 US IPA 音标。
+- **单词与例句发音**：英音/美音切换、进入新卡自动播放、例句单独播放；学习卡显示紧凑的喇叭图标 + `US / UK` 和 US IPA 音标。播放时喇叭图标会显示 1/2/3 格声波向外扩散的动画。
 - **拼写音效**：拼写/听写练习答对、答错时播放本地短音效，可在学习计划页关闭；不依赖网络。
 - **词条详情分层**：释义、例句、词组、词根、词族、同义/反义、笔记。
 - **词书与单元范围**：18 本内置词书（NGSL、NAWL、TSL、BSL、NGSL-Spoken、New Dolch、PEP Primary、YLE Starters/Movers/Flyers、KET、PET、Original English、CET-4、CET-6、考研、IELTS、TOEFL）、按单元起止范围学习、每日新卡目标。新增词书只需扩展 `scripts/extra_books.py` / `scripts/exam_books.py` / `scripts/cambridge_books.py` 和 `data/wordlists`。

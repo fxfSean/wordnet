@@ -31,8 +31,13 @@
           </view>
 
           <view class="listen-row">
-            <view class="listen-chip" bindtap="speakWord">
-              <view class="speaker-icon"><view class="speaker-wave"></view></view>
+            <view class="listen-chip {{speaking ? 'playing' : ''}}" bindtap="speakWord">
+              <view class="speaker-icon">
+                <view class="speaker-wave speaker-wave-static"></view>
+                <view class="speaker-wave speaker-wave-1"></view>
+                <view class="speaker-wave speaker-wave-2"></view>
+                <view class="speaker-wave speaker-wave-3"></view>
+              </view>
               <text>{{accentLabel}}</text>
             </view>
             <text class="listen-ipa" wx:if="{{card.ipa}}">/{{card.ipa}}/</text>
