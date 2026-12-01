@@ -559,24 +559,89 @@ page {
   background: #14634E;
 }
 
-.empty {
-  margin-top: 150rpx;
-  text-align: center;
+.summary {
+  padding: 46rpx 0 30rpx;
 }
 
-.empty-title {
+.summary-kicker {
   display: block;
+  color: #C9B99A;
+  font-size: 20rpx;
+  font-weight: 700;
+  letter-spacing: 3rpx;
+}
+
+.summary-title {
+  display: block;
+  margin-top: 10rpx;
   color: #F4EFE2;
   font-family: Georgia, serif;
-  font-size: 52rpx;
+  font-size: 54rpx;
+  line-height: 1.1;
 }
 
-.empty-body {
+.summary-meta {
   display: block;
-  margin: 18rpx 0 44rpx;
-  color: #C9B99A;
-  font-size: 26rpx;
+  margin-top: 8rpx;
+  color: #8FA99A;
+  font-size: 23rpx;
   line-height: 1.5;
+}
+
+.summary-list {
+  margin-top: 28rpx;
+}
+
+.summary-item {
+  margin-bottom: 12rpx;
+  padding: 20rpx 22rpx;
+  border: 1rpx solid rgba(244, 239, 226, 0.08);
+  border-radius: 20rpx;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.summary-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12rpx;
+}
+
+.summary-word {
+  flex: 1;
+  color: #F4EFE2;
+  font-family: Georgia, serif;
+  font-size: 32rpx;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.summary-pos {
+  color: #8FA99A;
+  font-size: 20rpx;
+}
+
+.summary-chevron {
+  color: #C9B99A;
+  font-size: 30rpx;
+  line-height: 1;
+}
+
+.summary-def {
+  display: block;
+  margin-top: 10rpx;
+  color: #C9B99A;
+  font-size: 25rpx;
+  line-height: 1.5;
+  animation: summaryIn 0.18s ease both;
+}
+
+@keyframes summaryIn {
+  from { opacity: 0; transform: translateY(-4rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.summary-continue {
+  margin-top: 30rpx;
 }
 
 .drawer-root {
@@ -777,8 +842,25 @@ page {
 .study.theme-light .phrase-zh,
 .study.theme-light .root-meaning,
 .study.theme-light .hint-body,
-.study.theme-light .empty-body {
+.study.theme-light .summary-kicker,
+.study.theme-light .summary-chevron {
+  color: #8A6A4F;
+}
+
+.study.theme-light .summary-title,
+.study.theme-light .summary-word {
+  color: #172B25;
+}
+
+.study.theme-light .summary-meta,
+.study.theme-light .summary-pos,
+.study.theme-light .summary-def {
   color: #5E7067;
+}
+
+.study.theme-light .summary-item {
+  border-color: #E7E1D2;
+  background: #FFFCF4;
 }
 
 .study.theme-light .progress-track {
@@ -872,10 +954,6 @@ page {
 .study.theme-light .example-en,
 .study.theme-light .phrase-en,
 .study.theme-light .hint-title,
-.study.theme-light .empty-title {
-  color: #172B25;
-}
-
 .study.theme-light .example-zh,
 .study.theme-light .example-save {
   color: #8A6A4F;

@@ -47,6 +47,7 @@ test("study page reveals and persists precisely one rating", () => {
   global.wx = {
     getStorageSync: () => saved,
     setStorageSync: (_, value) => { saved = value; },
+    showToast: () => {},
   };
   global.Page = options => {
     page = {...options, setData(values) { Object.assign(this.data, values); }};
@@ -92,6 +93,14 @@ test("study page reveals and persists precisely one rating", () => {
     assert.equal(page.data.revealed, false);
     page.dontKnow();
     assert.equal(saved.progress[initial].wrongCount, 1);
+    page.data.summaryWords = [{word: "test", pos: "noun", definition: "a test", key: "k"}];
+    page.toggleSummaryItem({currentTarget: {dataset: {key: "k"}}});
+    assert.equal(page.data.expandedKey, "k");
+    page.toggleSummaryItem({currentTarget: {dataset: {key: "k"}}});
+    assert.equal(page.data.expandedKey, "");
+    page.continueStudy();
+    assert.equal(page.data.extra, true);
+    assert.equal(page.data.dueOnly, false);
   } finally {
     page?.onUnload();
     delete global.wx;

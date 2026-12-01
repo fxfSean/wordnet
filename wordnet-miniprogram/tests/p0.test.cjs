@@ -86,6 +86,12 @@ test("session size caps the queue without changing the daily goal", () => {
     },
   });
   assert.deepEqual(buildQueue(["a", "b", "c", "d"], due, now), ["d", "c", "a"]);
+  const met = normalizeState({
+    goal: 1,
+    history: {[studyDate(now)]: {count: 1, newCount: 1, reviewCount: 0, durationMs: 0}},
+  });
+  assert.deepEqual(buildQueue(["a", "b"], met, now), []);
+  assert.deepEqual(buildQueue(["a", "b"], met, now, false, true), ["a", "b"]);
 });
 
 test("saved sentences are deduplicated during state migration", () => {

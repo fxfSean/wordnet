@@ -2,6 +2,7 @@ import {books, bookById, cardByKey, cards, cardsFor, type Card, type Example} fr
 import {readState, writeState} from "../../local-store";
 import {applyRating, addStudyTime, buildQueue, type StudyState, type Theme} from "../../study";
 import type {Rating} from "../../review";
+import {summaryFor, type SummaryWord} from "../../summary";
 import {playSentence, playWord, stopAudio} from "../../audio";
 import {ensureBookPackage} from "../../book-packages";
 import {ensureContentPackage} from "../../content-package";
@@ -34,13 +35,14 @@ function examplesOf(card: Card): Example[] {
 Page({
   data: {
     card: null as Card | null, revealed: false, remaining: 0, completed: 0, waiting: "",
-    dueOnly: false, feedback: "", examples: [] as Example[], primaryExample: null as Example | null,
+    dueOnly: false, extra: false, feedback: "", examples: [] as Example[], primaryExample: null as Example | null,
     note: "", accent: "us",
     autoplay: true, progressPercent: 0, total: 0, accentLabel: "US", cardUnit: 0,
     phrases: [] as Example[], roots: [] as Root[],
     derivatives: [] as string[], synonyms: [] as string[], antonyms: [] as string[],
     detailTabs: [] as TabRow[], activeTab: "phrases" as DetailTab, tabIndex: 0, tabOffset: 0,
     tabWidth: 25, tabInset: 3, hasDetails: false, drawerOpen: false,
+    summaryWords: [] as SummaryWord[], summaryMeta: "", expandedKey: "",
     saved: false, learned: false,
     theme: "dark" as Theme, themeClass: "theme-dark",
   },
@@ -81,7 +83,7 @@ Page({
     const now = Date.now();
     const state = readState();
     const keys = activeKeys(state);
-    const queue = buildQueue(keys, state, now, this.data.dueOnly);
+    const queue = buildQueue(keys, state, now, this.data.dueOnly, this.data.extra);
     const card = queue[0] ? cardByKey(queue[0]) ?? null : null;
     const currentBook = bookById(state.book) ?? books[0];
     const reviews = keys
@@ -100,6 +102,11 @@ Page({
       : (tabs[0]?.id ?? "phrases");
     const tabIndex = Math.max(0, tabs.findIndex(item => item.id === activeTab));
     const hasDetails = tabs.length > 0;
+    const waiting = !card && Number.isFinite(wait) && wait <= 10 ? "Next review in " + wait + " min" : "";
+    const summaryWords = summaryFor(state.progress, now, key => cardByKey(key));
+    const summaryMeta = summaryWords.length
+      ? summaryWords.length + (summaryWords.length === 1 ? " word" : " words") + " studied today"
+      : (waiting || "No cards due right now.");
     this.setData({
       card, revealed: sameCard ? this.data.revealed : false, remaining: queue.length,
       examples,
@@ -118,7 +125,11 @@ Page({
       hasDetails,
       saved: card ? state.savedWords.includes(card.word) : false,
       learned: card ? !!state.progress[card.key] : false,
-      waiting: !card && Number.isFinite(wait) && wait <= 10 ? "Next review in " + wait + " min" : "",
+      feedback: card ? this.data.feedback : "",
+      waiting,
+      summaryWords,
+      summaryMeta,
+      expandedKey: card ? "" : this.data.expandedKey,
       note: card ? (state.notes[card.word] ?? "") : "",
       accent: state.settings.accent,
       accentLabel: state.settings.accent === "uk" ? "UK" : "US",
@@ -247,6 +258,17 @@ Page({
       drawerOpen: false,
     });
     this.refresh();
+  },
+  toggleSummaryItem(event: WeChatTapEvent) {
+    const key = event.currentTarget.dataset.key;
+    this.setData({expandedKey: this.data.expandedKey === key ? "" : key});
+  },
+  continueStudy() {
+    this.setData({extra: true, dueOnly: false, expandedKey: ""});
+    this.refresh();
+    if (!this.data.card) {
+      wx.showToast({title: "No more cards in this range", icon: "none"});
+    }
   },
   home() { wx.navigateBack(); },
   toggleTheme() {

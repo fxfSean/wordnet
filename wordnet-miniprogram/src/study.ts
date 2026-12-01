@@ -152,12 +152,15 @@ export function normalizeState(value: unknown): StudyState {
   };
 }
 
-export function buildQueue(keys: string[], state: StudyState, now: number, dueOnly = false): string[] {
+export function buildQueue(keys: string[], state: StudyState, now: number, dueOnly = false,
+                           ignoreGoal = false): string[] {
   const due = keys.filter(key => state.progress[key]?.nextReviewAt <= now)
     .sort((a, b) => state.progress[a].nextReviewAt - state.progress[b].nextReviewAt);
   const groupSize = Math.max(1, state.settings.groupSize);
   if (dueOnly) return due.slice(0, groupSize);
-  const remaining = Math.max(0, state.goal - (state.history[studyDate(now)]?.newCount ?? 0));
+  const remaining = ignoreGoal
+    ? groupSize
+    : Math.max(0, state.goal - (state.history[studyDate(now)]?.newCount ?? 0));
   const dueCards = due.slice(0, groupSize);
   const newCards = keys.filter(key => !state.progress[key])
     .slice(0, Math.min(remaining, Math.max(0, groupSize - dueCards.length)));

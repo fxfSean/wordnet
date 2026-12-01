@@ -117,10 +117,22 @@
         </view>
       </block>
 
-      <view wx:else class="empty">
-        <text class="empty-title">You're caught up.</text>
-        <text class="empty-body">{{waiting || 'Come back when your next reviews are due.'}}</text>
-        <button class="reveal-button" bindtap="home">Back to home</button>
+      <view wx:else class="summary">
+        <text class="summary-kicker">SESSION COMPLETE</text>
+        <text class="summary-title">Today's words</text>
+        <text class="summary-meta">{{summaryMeta}}</text>
+        <view class="summary-list">
+          <view class="summary-item" wx:for="{{summaryWords}}" wx:key="key"
+                data-key="{{item.key}}" bindtap="toggleSummaryItem">
+            <view class="summary-row">
+              <text class="summary-word">{{item.word}}</text>
+              <text class="summary-pos">{{item.pos}}</text>
+              <text class="summary-chevron">{{expandedKey === item.key ? '−' : '+'}}</text>
+            </view>
+            <text class="summary-def" wx:if="{{expandedKey === item.key}}">{{item.definition}}</text>
+          </view>
+        </view>
+        <button class="reveal-button summary-continue" bindtap="continueStudy">Continue learning</button>
       </view>
     </view>
   </scroll-view>
