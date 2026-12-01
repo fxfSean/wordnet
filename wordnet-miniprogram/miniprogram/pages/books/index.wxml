@@ -82,6 +82,13 @@
       <text>Autoplay word audio</text>
       <switch checked="{{autoplay}}" color="#E08A4A" bindchange="toggleAutoplay" />
     </view>
+    <view class="row sep">
+      <text>Spelling sound effects</text>
+      <view class="sound-controls">
+        <text class="sound-test" bindtap="testSound">Test</text>
+        <switch checked="{{soundEffects}}" color="#E08A4A" bindchange="toggleSoundEffects" />
+      </view>
+    </view>
   </view>
 
   <view class="paper">
@@ -96,5 +103,8 @@
     <text class="example">Dark keeps the immersive forest palette. Light uses warm paper surfaces and is easier in bright rooms.</text>
   </view>
 
-  <button class="primary save-plan" bindtap="save">Save plan</button>
+  <view class="actions save-plan">
+    <button class="secondary" bindtap="practice">Spell practice</button>
+    <button class="primary" bindtap="save">Save plan</button>
+  </view>
 </view>

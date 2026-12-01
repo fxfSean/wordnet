@@ -5,9 +5,14 @@ import type {Rating} from "../../review";
 import {playSentence, playWord, stopAudio} from "../../audio";
 import {ensureBookPackage} from "../../book-packages";
 import {ensureContentPackage} from "../../content-package";
-import {applyChrome, themeClass, themeLabel, toggleTheme} from "../../theme";
+import {applyChrome, themeClass, toggleTheme} from "../../theme";
+import {availableTabs, tabInsetFor, tabWidthFor, type DetailTab, type TabRow} from "../../detail-tabs";
 
 type Root = {form: string; meaning: string; kind?: string};
+
+function unique(values: string[]): string[] {
+  return [...new Set(values.filter(Boolean))];
+}
 
 let timer: ReturnType<typeof setInterval> | undefined;
 let activeEvent = "";
@@ -29,10 +34,15 @@ function examplesOf(card: Card): Example[] {
 Page({
   data: {
     card: null as Card | null, revealed: false, remaining: 0, completed: 0, waiting: "",
-    dueOnly: false, feedback: "", examples: [] as Example[], note: "", accent: "us",
+    dueOnly: false, feedback: "", examples: [] as Example[], primaryExample: null as Example | null,
+    note: "", accent: "us",
     autoplay: true, progressPercent: 0, total: 0, accentLabel: "US", cardUnit: 0,
     phrases: [] as Example[], roots: [] as Root[],
-    theme: "dark" as Theme, themeClass: "theme-dark", themeLabel: "Light",
+    derivatives: [] as string[], synonyms: [] as string[], antonyms: [] as string[],
+    detailTabs: [] as TabRow[], activeTab: "phrases" as DetailTab, tabIndex: 0, tabOffset: 0,
+    tabWidth: 25, tabInset: 3, hasDetails: false, drawerOpen: false,
+    saved: false, learned: false,
+    theme: "dark" as Theme, themeClass: "theme-dark",
   },
   onLoad(options: {mode?: string}) {
     this.setData({dueOnly: options.mode === "review"});
@@ -83,11 +93,31 @@ Page({
     const membership = card?.books.find(ref => ref.book === currentBook?.id) ?? card?.books[0];
     const total = this.data.completed + queue.length;
     const sameCard = card !== null && this.data.card?.key === card.key;
+    const examples = card ? examplesOf(card) : [];
+    const tabs = availableTabs(card);
+    const activeTab = sameCard && tabs.some(item => item.id === this.data.activeTab)
+      ? this.data.activeTab
+      : (tabs[0]?.id ?? "phrases");
+    const tabIndex = Math.max(0, tabs.findIndex(item => item.id === activeTab));
+    const hasDetails = tabs.length > 0;
     this.setData({
       card, revealed: sameCard ? this.data.revealed : false, remaining: queue.length,
-      examples: card ? examplesOf(card) : [],
+      examples,
+      primaryExample: examples[0] ?? null,
       phrases: card?.phrases ?? [],
       roots: card?.roots ?? [],
+      derivatives: unique(card?.derivatives ?? []),
+      synonyms: unique(card?.synonyms ?? []),
+      antonyms: unique(card?.antonyms ?? []),
+      activeTab,
+      detailTabs: tabs,
+      tabIndex,
+      tabOffset: tabIndex * 100,
+      tabWidth: tabWidthFor(tabs.length),
+      tabInset: tabInsetFor(tabs.length),
+      hasDetails,
+      saved: card ? state.savedWords.includes(card.word) : false,
+      learned: card ? !!state.progress[card.key] : false,
       waiting: !card && Number.isFinite(wait) && wait <= 10 ? "Next review in " + wait + " min" : "",
       note: card ? (state.notes[card.word] ?? "") : "",
       accent: state.settings.accent,
@@ -98,7 +128,6 @@ Page({
       progressPercent: total ? Math.round(this.data.completed / total * 100) : 0,
       theme: state.settings.theme,
       themeClass: themeClass(state.settings.theme),
-      themeLabel: themeLabel(state.settings.theme),
     });
     if (!card) {
       lastAutoKey = "";
@@ -164,10 +193,34 @@ Page({
   know() { this.rate("know"); },
   fuzzy() { this.rate("fuzzy"); },
   dontKnow() { this.rate("dont_know"); },
-  openDetail() {
-    const card = this.data.card;
-    if (card) wx.navigateTo({url: "/pages/library/index?word=" + encodeURIComponent(card.word)});
+  selectTab(event: WeChatTapEvent) {
+    const tab = event.currentTarget.dataset.tab as DetailTab;
+    const index = this.data.detailTabs.findIndex(item => item.id === tab);
+    if (index < 0) return;
+    this.setData({activeTab: tab, tabIndex: index, tabOffset: index * 100});
   },
+  toggleSaved() {
+    const card = this.data.card;
+    if (!card) return;
+    const state = readState();
+    const saved = !state.savedWords.includes(card.word);
+    const savedWords = saved
+      ? [...state.savedWords, card.word]
+      : state.savedWords.filter(word => word !== card.word);
+    try {
+      writeState({...state, savedWords});
+      this.setData({saved});
+    } catch {
+      wx.showToast({title: "Could not update saved words", icon: "none"});
+    }
+  },
+  openDrawer() {
+    if (this.data.examples.length) this.setData({drawerOpen: true});
+  },
+  closeDrawer() {
+    this.setData({drawerOpen: false});
+  },
+  noop() {},
   rate(rating: Rating) {
     const card = this.data.card;
     if (!card || !this.data.revealed || !activeEvent) return;
@@ -188,12 +241,16 @@ Page({
       : rating === "fuzzy"
         ? "30 min"
         : days + (days === 1 ? " day" : " days");
-    this.setData({completed: this.data.completed + 1, feedback: card.word + " · Review again in " + interval});
+    this.setData({
+      completed: this.data.completed + 1,
+      feedback: card.word + " · Review again in " + interval,
+      drawerOpen: false,
+    });
     this.refresh();
   },
   home() { wx.navigateBack(); },
   toggleTheme() {
     const theme = toggleTheme(this.data.theme, true);
-    this.setData({theme, themeClass: themeClass(theme), themeLabel: themeLabel(theme)});
+    this.setData({theme, themeClass: themeClass(theme)});
   },
 });

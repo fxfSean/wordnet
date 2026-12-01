@@ -38,3 +38,8 @@ button::after {border:none}
 .definition {display:block;font-size:35rpx;margin-top:10rpx}
 .source {display:block;line-height:1.5;margin-top:28rpx;font-size:22rpx;color:#476458}
 .feedback {display:block;margin-top:20rpx;color:#14634E;font-size:26rpx}
+.speaker-icon {position:relative;display:inline-block;width:30rpx;height:26rpx;flex:none;color:#E08A4A;vertical-align:middle}
+.speaker-icon::before {content:"";position:absolute;left:0;top:8rpx;width:9rpx;height:10rpx;border-radius:2rpx;background:currentColor}
+.speaker-icon::after {content:"";position:absolute;left:7rpx;top:3rpx;width:0;height:0;border-top:10rpx solid transparent;border-bottom:10rpx solid transparent;border-left:12rpx solid currentColor}
+.speaker-wave {position:absolute;right:1rpx;top:5rpx;width:9rpx;height:16rpx;border-right:2rpx solid currentColor;border-radius:0 999rpx 999rpx 0}
+.theme-light .speaker-icon {color:#C05A2E}

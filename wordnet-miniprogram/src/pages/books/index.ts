@@ -3,6 +3,7 @@ import {readState, writeState} from "../../local-store";
 import {ensureBookPackage} from "../../book-packages";
 import type {StudyState} from "../../study";
 import {applyChrome, setTheme as writeTheme} from "../../theme";
+import {playEffect} from "../../audio";
 
 const goals = [10, 20, 30];
 const groupSizes = [10, 15, 20, 30];
@@ -39,7 +40,7 @@ Page({
     bookCovers: [] as CoverRow[], scrollTarget: "",
     unitLabels: [] as string[], startIndex: 0, endIndex: 0, startLabel: "", endLabel: "",
     goals, goalIndex: 1, goal: 20, accents: ["US", "UK"], accentIndex: 0, accentLabel: "US", autoplay: true,
-    groupSizes, groupIndex: 2, groupSize: 20, theme: "dark" as "dark" | "light",
+    groupSizes, groupIndex: 2, groupSize: 20, theme: "dark" as "dark" | "light", soundEffects: true,
     cardCount: 0, unitCount: 0, summary: "",
   },
   onLoad() {
@@ -83,6 +84,7 @@ Page({
       accentLabel: state.settings.accent === "uk" ? "UK" : "US",
       autoplay: state.settings.autoplay,
       theme: state.settings.theme,
+      soundEffects: state.settings.soundEffects,
       cardCount: cardsFor(book.id, start, end).length,
       summary: book.wordCount + " words · " + book.unitCount + " units",
     });
@@ -176,15 +178,30 @@ Page({
   toggleAutoplay(event: WeChatSwitchEvent) {
     this.setData({autoplay: event.detail.value});
   },
+  toggleSoundEffects(event: WeChatSwitchEvent) {
+    this.setData({soundEffects: event.detail.value});
+  },
+  testSound() {
+    playEffect("correct");
+  },
   selectTheme(event: WeChatTapEvent) {
     const theme = event.currentTarget.dataset.theme === "light" ? "light" : "dark";
     writeTheme(theme, false);
     this.setData({theme});
   },
   save() {
+    if (!this.persist()) return;
+    wx.showToast({title: "Plan saved", icon: "none"});
+    wx.navigateBack();
+  },
+  practice() {
+    if (!this.persist()) return;
+    wx.navigateTo({url: "/pages/spell/index"});
+  },
+  persist(): boolean {
     const state = readState();
     const book = books[this.data.bookIndex] ?? books[0];
-    if (!book) return;
+    if (!book) return false;
     const next = {
       ...state,
       book: book.id,
@@ -196,14 +213,15 @@ Page({
         accent: this.data.accentIndex === 1 ? "uk" as const : "us" as const,
         autoplay: this.data.autoplay,
         groupSize: groupSizes[this.data.groupIndex] ?? state.settings.groupSize,
+        soundEffects: this.data.soundEffects,
       },
     };
     try {
       writeState(next);
-      wx.showToast({title: "Plan saved", icon: "none"});
-      wx.navigateBack();
+      return true;
     } catch {
       wx.showToast({title: "Could not save the plan", icon: "none"});
+      return false;
     }
   },
 });

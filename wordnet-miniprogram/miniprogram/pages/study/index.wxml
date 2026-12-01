@@ -4,87 +4,162 @@
       <text class="study-kicker">{{dueOnly ? 'REVIEW SESSION' : 'LEARN SESSION'}}</text>
       <text class="study-count">{{completed}} / {{total}} cards</text>
     </view>
-    <text class="study-close" bindtap="home">×</text>
+    <view class="study-top-actions">
+      <text class="study-action" bindtap="editNote">✎</text>
+      <text class="study-action" bindtap="toggleTheme">{{theme === 'dark' ? '☀' : '☾'}}</text>
+      <text class="study-close" bindtap="home">×</text>
+    </view>
   </view>
 
   <view class="progress-track"><view class="progress-fill" style="width: {{progressPercent}}%"></view></view>
   <text class="feedback" wx:if="{{feedback}}">{{feedback}}</text>
 
-  <block wx:if="{{card}}">
-    <view class="stage">
-      <view class="stage-meta">
-        <text class="pos">{{card.pos}}</text>
-        <text class="unit">Unit {{cardUnit}} · {{remaining}} in queue</text>
-      </view>
-
-      <text class="study-word">{{card.word}}</text>
-
-      <view class="listen-chip" bindtap="speakWord">
-        <text class="listen-dot"></text>
-        <text>{{accentLabel}} pronunciation</text>
-      </view>
-
-      <block wx:if="{{revealed}}">
-        <text class="study-definition">{{card.definition}}</text>
-        <text class="study-definition-zh" wx:if="{{card.definitionZh}}">{{card.definitionZh}}</text>
-
-        <view class="word-tools">
-          <text class="tool" bindtap="openDetail">Details</text>
-          <text class="tool" bindtap="editNote">{{note ? 'Edit note' : 'Add note'}}</text>
-        </view>
-
-        <view class="example-card" wx:for="{{examples}}" wx:key="en">
-          <text class="example-en">{{item.en}}</text>
-          <text class="example-zh" wx:if="{{item.zh}}">{{item.zh}}</text>
-          <view class="example-actions">
-            <text class="example-play" catchtap="speakExample" data-index="{{index}}">Play</text>
-            <text class="example-save" catchtap="saveSentence" data-index="{{index}}">Save</text>
+  <scroll-view class="study-scroll" scroll-y>
+    <view class="study-scroll-inner">
+      <block wx:if="{{card}}">
+        <view class="stage">
+          <view class="stage-meta">
+            <text class="unit">Unit {{cardUnit}} · {{remaining}} in queue</text>
+            <view class="stage-meta-right">
+              <text class="save-star {{saved ? 'on' : ''}}" bindtap="toggleSaved">{{saved ? '★' : '☆'}}</text>
+            </view>
           </view>
-        </view>
-        <text class="empty-example" wx:if="{{!examples.length}}">No example for this sense yet.</text>
-        <text class="note" wx:if="{{note}}">{{note}}</text>
 
-        <view class="study-block" wx:if="{{phrases.length}}">
-          <text class="study-block-title">Collocations</text>
-          <view class="phrase-row" wx:for="{{phrases}}" wx:key="en">
-            <text class="phrase-en">{{item.en}}</text>
-            <text class="phrase-zh" wx:if="{{item.zh}}">{{item.zh}}</text>
+          <view class="study-word-row">
+            <text class="study-word">{{card.word}}</text>
+            <text class="study-check" wx:if="{{learned}}">✓</text>
           </view>
-        </view>
 
-        <view class="study-block" wx:if="{{roots.length}}">
-          <text class="study-block-title">Word roots</text>
-          <view class="root-row" wx:for="{{roots}}" wx:key="form">
-            <text class="root-form">{{item.form}}</text>
-            <text class="root-meaning">{{item.meaning}}</text>
+          <view class="listen-row">
+            <view class="listen-chip" bindtap="speakWord">
+              <view class="speaker-icon"><view class="speaker-wave"></view></view>
+              <text>{{accentLabel}}</text>
+            </view>
+            <text class="listen-ipa" wx:if="{{card.ipa}}">/{{card.ipa}}/</text>
+          </view>
+
+          <block wx:if="{{revealed}}">
+            <view class="definition-row">
+              <text class="definition-pos">{{card.pos}}</text>
+              <text class="study-definition">{{card.definition}}</text>
+            </view>
+            <text class="study-definition-zh" wx:if="{{card.definitionZh}}">{{card.definitionZh}}</text>
+
+            <view class="example-card" wx:if="{{primaryExample}}">
+              <text class="example-en">{{primaryExample.en}}</text>
+              <text class="example-zh" wx:if="{{primaryExample.zh}}">{{primaryExample.zh}}</text>
+              <view class="example-actions">
+                <view class="example-actions-left">
+                  <text class="example-play" catchtap="speakExample" data-index="0">Play</text>
+                  <text class="example-save" catchtap="saveSentence" data-index="0">Save</text>
+                </view>
+                <view class="example-more" wx:if="{{examples.length > 1}}" catchtap="openDrawer">
+                  <text>All {{examples.length}}</text>
+                  <text class="example-more-arrow">›</text>
+                </view>
+              </view>
+            </view>
+            <text class="empty-example" wx:if="{{!primaryExample}}">No example for this sense yet.</text>
+
+            <view class="detail-card" wx:if="{{hasDetails}}">
+              <view class="detail-tabs" wx:if="{{detailTabs.length > 1}}">
+                <view class="detail-tab-indicator"
+                      style="width: calc({{tabWidth}}% - {{tabInset}}rpx); transform: translateX({{tabOffset}}%)"></view>
+                <text wx:for="{{detailTabs}}" wx:key="id"
+                      class="detail-tab {{activeTab === item.id ? 'on' : ''}}"
+                      data-tab="{{item.id}}" bindtap="selectTab">{{item.label}}</text>
+              </view>
+              <text class="detail-single-title" wx:if="{{detailTabs.length === 1}}">{{detailTabs[0].label}}</text>
+
+              <view class="detail-panel" wx:if="{{activeTab === 'phrases'}}">
+                <view class="phrase-row" wx:for="{{phrases}}" wx:key="en">
+                  <text class="phrase-en">{{item.en}}</text>
+                  <text class="phrase-zh" wx:if="{{item.zh}}">{{item.zh}}</text>
+                </view>
+              </view>
+
+              <view class="detail-panel" wx:if="{{activeTab === 'family'}}">
+                <view class="detail-chips">
+                  <text class="detail-chip" wx:for="{{derivatives}}" wx:key="*this">{{item}}</text>
+                </view>
+              </view>
+
+              <view class="detail-panel" wx:if="{{activeTab === 'roots'}}">
+                <view class="root-row" wx:for="{{roots}}" wx:key="form">
+                  <text class="root-form">{{item.form}}</text>
+                  <text class="root-meaning">{{item.meaning}}</text>
+                </view>
+              </view>
+
+              <view class="detail-panel" wx:if="{{activeTab === 'synonyms'}}">
+                <block wx:if="{{synonyms.length}}">
+                  <text class="detail-subtitle">Synonyms</text>
+                  <view class="detail-chips">
+                    <text class="detail-chip" wx:for="{{synonyms}}" wx:key="*this">{{item}}</text>
+                  </view>
+                </block>
+                <block wx:if="{{antonyms.length}}">
+                  <text class="detail-subtitle">Antonyms</text>
+                  <view class="detail-chips">
+                    <text class="detail-chip warm" wx:for="{{antonyms}}" wx:key="*this">{{item}}</text>
+                  </view>
+                </block>
+              </view>
+            </view>
+
+            <text class="note" wx:if="{{note}}">{{note}}</text>
+          </block>
+
+          <view wx:else class="hint">
+            <text class="hint-title">Recall the meaning</text>
+            <text class="hint-body">Say the meaning in your head, then reveal the definition.</text>
           </view>
         </view>
       </block>
 
-      <view wx:else class="hint">
-        <text class="hint-title">Recall the meaning</text>
-        <text class="hint-body">Say the meaning in your head, then reveal the definition.</text>
+      <view wx:else class="empty">
+        <text class="empty-title">You're caught up.</text>
+        <text class="empty-body">{{waiting || 'Come back when your next reviews are due.'}}</text>
+        <button class="reveal-button" bindtap="home">Back to home</button>
       </view>
     </view>
+  </scroll-view>
 
-    <view class="bottom-bar">
-      <button wx:if="{{!revealed}}" class="reveal-button" bindtap="reveal">Show meaning</button>
-      <view wx:else class="rate-row">
-        <button class="rate forgot" bindtap="dontKnow"><text class="rate-dot forgot-dot"></text>Forgot</button>
-        <button class="rate fuzzy" bindtap="fuzzy"><text class="rate-dot fuzzy-dot"></text>Fuzzy</button>
-        <button class="rate know" bindtap="know"><text class="rate-dot know-dot"></text>Know</button>
+  <view class="bottom-bar" wx:if="{{card}}">
+    <button wx:if="{{!revealed}}" class="reveal-button" bindtap="reveal">Show meaning</button>
+    <view wx:else class="rate-row">
+      <button class="rate forgot" bindtap="dontKnow"><text class="rate-dot forgot-dot"></text>Forgot</button>
+      <button class="rate fuzzy" bindtap="fuzzy"><text class="rate-dot fuzzy-dot"></text>Fuzzy</button>
+      <button class="rate know" bindtap="know"><text class="rate-dot know-dot"></text>Know</button>
+    </view>
+  </view>
+
+  <view class="drawer-root {{drawerOpen ? 'open' : ''}}">
+    <view class="drawer-mask" bindtap="closeDrawer" catchtouchmove="noop"></view>
+    <view class="drawer-panel">
+      <view class="drawer-head">
+        <view class="drawer-head-main">
+          <text class="drawer-kicker">EXAMPLES</text>
+          <text class="drawer-word">{{card.word}}</text>
+          <text class="drawer-def" wx:if="{{card}}">{{card.pos}} · {{card.definition}}</text>
+        </view>
+        <text class="drawer-close" bindtap="closeDrawer">×</text>
       </view>
-      <view class="bottom-links">
-        <text bindtap="home">Home</text>
-        <text bindtap="toggleTheme">{{themeLabel}} mode</text>
-        <text bindtap="editNote">Note</text>
+      <scroll-view class="drawer-scroll" scroll-y>
+        <view class="drawer-example" wx:for="{{examples}}" wx:key="en">
+          <text class="drawer-en">{{item.en}}</text>
+          <text class="drawer-zh" wx:if="{{item.zh}}">{{item.zh}}</text>
+          <view class="drawer-actions">
+            <text class="drawer-action" catchtap="speakExample" data-index="{{index}}">Play</text>
+            <text class="drawer-action" catchtap="saveSentence" data-index="{{index}}">Save</text>
+          </view>
+        </view>
+        <text class="drawer-empty" wx:if="{{!examples.length}}">No examples for this sense.</text>
+      </scroll-view>
+      <view class="drawer-foot">
+        <text>{{examples.length}} example{{examples.length === 1 ? '' : 's'}}</text>
+        <text>Tap the dim area to close</text>
       </view>
     </view>
-  </block>
-
-  <view wx:else class="empty">
-    <text class="empty-title">You're caught up.</text>
-    <text class="empty-body">{{waiting || 'Come back when your next reviews are due.'}}</text>
-    <button class="reveal-button" bindtap="home">Back to home</button>
   </view>
 </view>

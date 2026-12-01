@@ -5,6 +5,8 @@
     "build": "python scripts/prepare_data.py && tsc",
     "build:packages": "python scripts/build_book_packages.py",
     "build:content": "python scripts/build_content_package.py",
+    "build:sounds": "python scripts/build_sound_effects.py",
+    "build:ipa": "python scripts/fetch_ipa.py",
     "test": "npm run build && node --test",
     "typecheck": "tsc --noEmit"
   },

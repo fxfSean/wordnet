@@ -4,9 +4,10 @@
 
 P0 版本已加入：
 
-- **单词与例句发音**：英音/美音切换、进入新卡自动播放、例句单独播放。
+- **单词与例句发音**：英音/美音切换、进入新卡自动播放、例句单独播放；学习卡显示紧凑的 `♪ US / UK` 发音按钮和 US IPA 音标。
+- **拼写音效**：拼写/听写练习答对、答错时播放本地短音效，可在学习计划页关闭；不依赖网络。
 - **词条详情分层**：释义、例句、词组、词根、词族、同义/反义、笔记。
-- **词书与单元范围**：11 本内置词书（NGSL、NAWL、TSL、BSL、NGSL-Spoken、New Dolch、CET-4、CET-6、考研、IELTS、TOEFL）、按单元起止范围学习、每日新卡目标。新增词书只需扩展 `scripts/extra_books.py` / `scripts/exam_books.py` 和 `data/wordlists`。
+- **词书与单元范围**：18 本内置词书（NGSL、NAWL、TSL、BSL、NGSL-Spoken、New Dolch、PEP Primary、YLE Starters/Movers/Flyers、KET、PET、Original English、CET-4、CET-6、考研、IELTS、TOEFL）、按单元起止范围学习、每日新卡目标。新增词书只需扩展 `scripts/extra_books.py` / `scripts/exam_books.py` / `scripts/cambridge_books.py` 和 `data/wordlists`。
 - **学习统计**：今日/7 天/30 天、连续天数、学习时长、掌握分布、14 天柱状图。
 - **备份恢复**：导出为 JSON 文件（可分享）或剪贴板；支持从文件/剪贴板导入，包含进度、笔记和设置。
 - **本地笔记**：学习页弹窗记笔记，词书详情页也可编辑。
@@ -18,10 +19,12 @@ P0 版本已加入：
 
 - **三档评分**：认识 / 模糊 / 忘记。模糊会保留已有阶段但 30 分钟后重新到期，忘记 10 分钟后到期。
 - **每组学习量**：学习计划页可设置 10/15/20/30 张，控制单次会话长度。
-- **学习页详情入口**：学习卡上的 Details 会打开当前词的完整词条页，复用释义、例句、词族、同义/反义和笔记 Tab。
+- **学习页内嵌词条详情**：不再跳转独立页面。揭晓释义后，词组搭配、派生词、词根、近义/反义以 Tab 形式显示在同一张学习卡内，Tab 指示器带滑动过渡；右上角星标可收藏单词。没有内容的分类不会显示。
+- **例句轻量详情**：学习卡默认只展示一条例句，右下角 `All N` 打开右侧抽屉查看全部例句；抽屉不离开当前页，点击左侧遮罩或关闭按钮即可收起，播放/收藏例句的状态不会丢失。
 - **我的内容**：集中查看学习中的词、已收藏词、句库和笔记，并可进入拼写/听写练习。
 - **句库**：学习页和词书详情页都可收藏例句，支持播放和移除。
-- **拼写 / 听写练习**：按当前词书/单元抽题，支持拼写模式和听音拼写模式。
+- **拼写 / 听写练习**：按当前词书/单元抽题，支持拼写模式和听音拼写模式。拼写页参考“不背单词”的极简输入布局：释义提示、大号输入、提示/发音/检查圆形按钮；提交后按词根/音节分段显示，正确片段绿色、错误片段橙色，并补全缺失字母。使用微信原生键盘，按键盘 **Done** 或右侧圆形按钮提交，提交后自动收起键盘。
+- **词根分段**：优先使用开放的希腊/拉丁词根与 `decode.csv` 显式拆解；没有可靠词根时用轻量音节规则分段，仅作为记忆辅助，不宣称是严格词源。
 - **日历与打卡**：统计页显示当月学习日历、连续天数、累计打卡天数和学习热力等级。
 
 
@@ -42,11 +45,13 @@ npm test
 - `vocab-pipeline/data/raw/wordnet30`：反义词和派生词指针
 - `vocab-pipeline/data/interim/example-zh.jsonl`：例句中文翻译
 - `vocab-pipeline/data/interim/definition-zh.jsonl`：释义中文翻译
+- `data/wordlists/ipa_us.json`：US IPA 音标（来自 open-dict-data/ipa-dict，MIT）
 
 生成结果：
 
-- `miniprogram/data/catalog.gz.js`：gzip + base64 压缩后的词条、义项、例句、同义词/反义词/派生词、书/单元/排名
-- 运行时由 `miniprogram/lib/fflate.js`（0.8.3，MIT，见 `LICENSES/fflate.txt`）解压；当前主包约 1.9 MB，低于微信 2 MB 单包限制
+- `miniprogram/data/catalog.gz.js`：gzip + base64 压缩后的词条、义项、例句、同义词/反义词/派生词、书/单元/排名、US IPA
+- 为控制主包体积，每个义项最多保留 5 个派生词；同义词/反义词仍最多 8 个
+- 运行时由 `miniprogram/lib/fflate.js`（0.8.3，MIT，见 `LICENSES/fflate.txt`）解压；当前主包约 1.96 MB，低于微信 2 MB 单包限制
 
 缺少可选输入时仍可构建，只是对应字段为空。
 
@@ -60,21 +65,28 @@ npm test
 | Business English | 1,722 | BSL 1.2 |
 | Spoken English | 666 | NGSL-Spoken 1.2 |
 | Children's English | 823 | New Dolch List 1.1 |
-| CET-4 | 3,650 | KyleBing/english-vocabulary |
-| CET-6 | 2,507 | KyleBing/english-vocabulary |
-| Postgraduate | 3,778 | KyleBing/english-vocabulary |
-| IELTS | 1,209 | hefengxian/ielts-vocabulary |
-| TOEFL | 4,531 | KyleBing/english-vocabulary |
+| PEP Primary | 302 | 人教版小学 3–6 年级（cyforkk/pep-english-words，MIT） |
+| Primary Starter | 241 | Cambridge YLE Starters（CC BY-SA 4.0） |
+| Primary Mover | 199 | Cambridge YLE Movers（CC BY-SA 4.0） |
+| Primary Flyer | 234 | Cambridge YLE Flyers（CC BY-SA 4.0） |
+| KET | 420 | Cambridge A2 Key（CC BY-SA 4.0） |
+| PET | 420 | CEFR-J B1（免费使用，需引用） |
+| Original English | 360 | CEFR-J B2（免费使用，需引用） |
+| CET-4 | 3,733 | KyleBing/english-vocabulary |
+| CET-6 | 2,543 | KyleBing/english-vocabulary |
+| Postgraduate | 3,865 | KyleBing/english-vocabulary |
+| IELTS | 1,231 | hefengxian/ielts-vocabulary |
+| TOEFL | 4,610 | KyleBing/english-vocabulary |
 
-原始 CSV 快照位于 `data/wordlists/`，来源、作者和许可见 `data/wordlists/SOURCES.md`。NGSL 系列和 NAWL/TSL/BSL/Spoken/Dolch 来自 New General Service List Project，采用 **CC BY-SA 4.0**；CET/考研/TOEFL 词表来自 KyleBing/english-vocabulary（BSD-3-Clause），IELTS 来自 hefengxian/ielts-vocabulary（MIT）。本项目只保留 headword 和顺序，释义/例句仍来自 WordNet。
+原始 CSV 快照位于 `data/wordlists/`，来源、作者和许可见 `data/wordlists/SOURCES.md`。NGSL 系列和 NAWL/TSL/BSL/Spoken/Dolch 来自 New General Service List Project，采用 **CC BY-SA 4.0**；CET/考研/TOEFL 词表来自 KyleBing/english-vocabulary（BSD-3-Clause），IELTS 来自 hefengxian/ielts-vocabulary（MIT）；PEP 词表来自 cyforkk/pep-english-words（MIT，词表由社区整理，教材版权归人民教育出版社）；YLE/KET 来自 ozbonus/cambridge-english-test-vocabulary（CC BY-SA 4.0）；PET/Original English 使用 CEFR-J Vocabulary Profile 的 B1/B2 词表（免费使用，需引用 Tono Laboratory, TUFS）。本项目只保留 headword 和顺序，释义/例句仍来自 WordNet。
 
-> 微信主包限制为 2 MB。CET/考研/IELTS/TOEFL 的完整词表已下载到 `data/wordlists/exam_*.csv`（CET-4 4,544 / CET-6 3,991 / 考研 5,046 / IELTS 1,661 / TOEFL 10,366 个 headword），但主包中先打包“与现有词库交集 + 高频新增核心词”，因此上表是当前可学习数量，不是完整考试大纲数量。完整版建议走云端词书包或独立分包。
+> 微信主包限制为 2 MB。考试完整词表已下载到 `data/wordlists/`（CET-4 4,544 / CET-6 3,991 / 考研 5,046 / IELTS 1,661 / TOEFL 10,366 个 headword），小学/KET/PET 词表也已生成。主包中先打包“与现有词库交集 + 少量高频新增核心词”，因此上表是当前可离线学习的数量，不是完整词书数量。完整版通过云端词书包按需下载。
 
-需要刷新快照时运行 `python scripts/fetch_wordlists.py`（NGSL 系列）和 `python scripts/fetch_exam_wordlists.py`（考试词表）。新增词书时在 `scripts/extra_books.py` / `scripts/exam_books.py` 增加元数据并放入 CSV 即可。
+需要刷新快照时运行 `python scripts/fetch_wordlists.py`（NGSL 系列）、`python scripts/fetch_exam_wordlists.py`（考试词表）、`python scripts/fetch_cambridge_wordlists.py`（PEP / YLE / KET / PET / B2）和 `python scripts/fetch_ipa.py`（US IPA）。新增词书时在 `scripts/extra_books.py` / `scripts/exam_books.py` / `scripts/cambridge_books.py` 增加元数据并放入 CSV 即可。
 
-### 完整考试词书包（云端按需下载）
+### 完整词书包（云端按需下载）
 
-主包只放核心词；完整 CET/考研/IELTS/TOEFL 词书按需下载并缓存。先构建核心词库，再生成完整包：
+主包只放核心词；完整 PEP/YLE/KET/PET/Original English 和 CET/考研/IELTS/TOEFL 词书按需下载并缓存。先构建核心词库，再生成完整包：
 
 ```powershell
 npm run build
@@ -85,11 +97,18 @@ npm run build:packages
 
 ```text
 data/packages/
-  cet4.json.gz      约 136 KB / 4,471 词
-  cet6.json.gz      约 216 KB / 3,954 词
-  kaoyan.json.gz    约 201 KB / 5,012 词
-  ielts.json.gz     约 62 KB / 1,633 词
-  toefl.json.gz     约 696 KB / 10,020 词
+  pep_primary.json.gz   约 12 KB / 644 词
+  yle_starters.json.gz  约 5 KB / 414 词
+  yle_movers.json.gz    约 7 KB / 337 词
+  yle_flyers.json.gz    约 9 KB / 431 词
+  ket.json.gz           约 31 KB / 1,482 词
+  pet.json.gz           约 93 KB / 2,230 词
+  original_b2.json.gz   约 169 KB / 2,539 词
+  cet4.json.gz          约 133 KB / 4,471 词
+  cet6.json.gz          约 224 KB / 3,954 词
+  kaoyan.json.gz        约 201 KB / 5,012 词
+  ielts.json.gz         约 63 KB / 1,633 词
+  toefl.json.gz         约 737 KB / 10,020 词
   manifest.json
 ```
 
@@ -97,7 +116,7 @@ data/packages/
 
 1. 把 `data/packages/*.json.gz` 上传到微信云存储或 HTTPS CDN。
 2. 在 `src/cloud-config.ts` 里填写：
-   - 云存储：`bookPackageFileIds = { cet4: "cloud://.../cet4.json.gz", ... }`
+   - 云存储：`bookPackageFileIds = { pep_primary: "cloud://.../pep_primary.json.gz", ket: "cloud://.../ket.json.gz", ... }`
    - 或 HTTPS：`bookPackageBaseUrl = "https://your-cdn.example.com/books"`（需要把域名加入 downloadFile 合法域名）
 3. 重新构建并上传小程序。
 
@@ -122,6 +141,16 @@ data/packages/
 
 部署方式与词书包相同：上传 `content.json.gz` 后，在 `src/cloud-config.ts` 填写 `contentPackageFileId`（云存储）或 `contentPackageBaseUrl`（HTTPS CDN）。客户端缓存在 `USER_DATA_PATH/content-packages`，学习页揭晓释义后显示 **Collocations** 和 **Word roots**；词书详情页的 **Phrases** / **Roots** Tab 也会同步出现。未配置时词组自动隐藏，不影响其他功能；修改内容后提高 `contentPackageVersion`。
 
+### 拼写校验的词根/音节分段
+
+`src/segments.ts` 在拼写校验时把单词拆成可着色的片段：
+
+- 优先使用 `data/wordlists/decode.csv` 的显式拆解和 `morphemes.csv` 中的前缀/词根/后缀（jupsh/anki-word-roots，CC BY-SA 4.0）。
+- 没有可靠词根匹配的剩余部分，用轻量音节规则拆分；这只是记忆辅助，不保证严格词源。
+- 通用后缀匹配可能产生误判，因此提示气泡只展示前缀/词根的含义，不把后缀匹配当作词源结论。
+
+如果需要更自然的音节切分，可另外接入开放的 **CMU Pronouncing Dictionary**（音节数量/发音，BSD 风格许可）、TeX `hyph-en-us` 断词模式（LPPL）或 MorphoLex / MorphoChallenge 等形态学数据集（许可需逐一确认）。这些数据可以在构建时生成 segment 映射，避免运行时猜测。
+
 ### 生成中文翻译
 
 ```powershell
@@ -136,11 +165,13 @@ python scripts/translate_content.py --kind definitions
 
 开发版默认使用 `src/cloud-config.ts` 中的 `audioEndpoint`（有道）生成单词发音，使用 `sentenceAudioEndpoint`（百度翻译 TTS）生成例句音频。正式上线前请替换为自有 TTS 或音频 CDN，并确认服务条款与缓存策略。例句音频为在线合成，较长句子在部分网络环境下可能失败，UI 会提示 `Audio unavailable`。真机调试时需在小程序后台把对应域名加入 **downloadFile 合法域名**，或在开发者工具中勾选“不校验合法域名”。
 
+拼写/听写练习的答对、答错反馈音效是本地 WAV（`miniprogram/assets/audio/`），不需要网络；可在学习计划页关闭。修改音效后运行 `npm run build:sounds` 重新生成。
+
 ## 学习与复习规则
 
 学习进度存于当前设备。学习单元以 lemma 和 WordNet sense ID 的组合定位，避免多个同义词共用同一 synset 时串进度。复习优先于新卡，Know 逐步推进至 120 天，Don't know 重置为 10 分钟后重新到期。学习页停留时会自动检查重新到期的卡，并按分钟累计学习时长；单次计时最多按 6 小时计入，避免挂机虚增。
 
-内置词书来自 New General Service List Project（NGSL、NAWL、TSL、BSL、NGSL-Spoken、New Dolch），署名 Charles Browne、Brent Culligan、Joseph Phillips 等项目作者，采用 CC BY-SA 4.0；具体来源和许可见 `data/wordlists/SOURCES.md`。义项来自 Princeton WordNet 3.0；词组搭配来自 KyleBing/english-vocabulary（BSD-3-Clause）；词根来自 jupsh/anki-word-roots 及其引用的 Wikipedia 希腊/拉丁词根条目（CC BY-SA 4.0）。[NGSL 上游与许可](https://www.newgeneralservicelist.com/new-general-service-list) · [WordNet 许可](https://wordnet.princeton.edu/license-and-commercial-use)
+内置词书来自 New General Service List Project（NGSL、NAWL、TSL、BSL、NGSL-Spoken、New Dolch），署名 Charles Browne、Brent Culligan、Joseph Phillips 等项目作者，采用 CC BY-SA 4.0；PEP Primary 来自 cyforkk/pep-english-words（MIT，词表为社区整理）；YLE/KET 来自 ozbonus/cambridge-english-test-vocabulary（CC BY-SA 4.0）；PET/Original English 使用 CEFR-J Vocabulary Profile 的 B1/B2 词表（需引用 Tono Laboratory, TUFS）。具体来源和许可见 `data/wordlists/SOURCES.md`。义项来自 Princeton WordNet 3.0；词组搭配来自 KyleBing/english-vocabulary（BSD-3-Clause）；词根来自 jupsh/anki-word-roots 及其引用的 Wikipedia 希腊/拉丁词根条目（CC BY-SA 4.0）；US IPA 来自 open-dict-data/ipa-dict（MIT）。[NGSL 上游与许可](https://www.newgeneralservicelist.com/new-general-service-list) · [WordNet 许可](https://wordnet.princeton.edu/license-and-commercial-use)
 
 ## 备份与同步
 

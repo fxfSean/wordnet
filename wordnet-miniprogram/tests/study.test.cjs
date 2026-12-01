@@ -60,6 +60,31 @@ test("study page reveals and persists precisely one rating", () => {
     assert.equal(saved, undefined);
     page.reveal();
     assert.equal(page.data.revealed, true);
+    const tabs = page.data.detailTabs;
+    assert.ok(tabs.length <= 4);
+    for (const tab of tabs) {
+      if (tab.id === "phrases") assert.ok(page.data.phrases.length > 0);
+      if (tab.id === "family") assert.ok(page.data.derivatives.length > 0);
+      if (tab.id === "roots") assert.ok(page.data.roots.length > 0);
+      if (tab.id === "synonyms") {
+        assert.ok(page.data.synonyms.length + page.data.antonyms.length > 0);
+      }
+    }
+    if (tabs.length) {
+      const target = tabs[tabs.length - 1];
+      page.selectTab({currentTarget: {dataset: {tab: target.id}}});
+      assert.equal(page.data.activeTab, target.id);
+      assert.equal(page.data.tabIndex, tabs.length - 1);
+      assert.equal(page.data.tabOffset, (tabs.length - 1) * 100);
+    }
+    assert.equal(page.data.primaryExample, page.data.examples[0] ?? null);
+    page.data.examples = [{en: "A test sentence."}];
+    page.openDrawer();
+    assert.equal(page.data.drawerOpen, true);
+    page.closeDrawer();
+    assert.equal(page.data.drawerOpen, false);
+    page.toggleSaved();
+    assert.ok(saved.savedWords.includes(page.data.card.word));
     page.dontKnow();
     assert.equal(saved.progress[initial].wrongCount, 1);
     assert.equal(page.data.completed, 1);

@@ -4,7 +4,7 @@ page {
 
 .spell {
   min-height: 100vh;
-  padding: 48rpx 36rpx 80rpx;
+  padding: 40rpx 36rpx 240rpx;
   box-sizing: border-box;
   color: #F4EFE2;
   background:
@@ -15,32 +15,34 @@ page {
 
 .spell-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 20rpx;
 }
 
-.spell-kicker {
-  display: block;
-  color: #C9B99A;
-  font-size: 21rpx;
-  font-weight: 700;
-  letter-spacing: 4rpx;
-}
-
 .spell-count {
-  display: block;
-  margin-top: 8rpx;
-  color: #F4EFE2;
+  color: #C9B99A;
   font-family: Georgia, serif;
   font-size: 28rpx;
 }
 
-.spell-close {
-  color: #C9B99A;
-  font-size: 48rpx;
+.spell-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 22rpx;
+}
+
+.spell-icon {
+  padding: 4rpx;
+  color: #8FA99A;
+  font-size: 36rpx;
   line-height: 1;
-  padding: 0 8rpx;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.spell-icon.on {
+  color: #E08A4A;
+  transform: scale(1.05);
 }
 
 .spell-progress {
@@ -55,20 +57,23 @@ page {
   height: 100%;
   border-radius: 4rpx;
   background: #E08A4A;
+  transition: width 0.25s ease;
 }
 
 .spell-mode {
   display: flex;
+  justify-content: center;
   gap: 10rpx;
-  margin-top: 28rpx;
+  margin-top: 26rpx;
 }
 
 .mode-tab {
-  padding: 8rpx 20rpx;
-  border: 1rpx solid rgba(244, 239, 226, 0.24);
+  padding: 8rpx 22rpx;
+  border: 1rpx solid rgba(244, 239, 226, 0.2);
   border-radius: 999rpx;
-  color: #C9B99A;
-  font-size: 22rpx;
+  color: #8FA99A;
+  font-size: 21rpx;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
 }
 
 .mode-tab.on {
@@ -78,140 +83,261 @@ page {
 }
 
 .spell-stage {
-  margin-top: 82rpx;
-}
-
-.spell-pos {
-  color: #C9B99A;
-  font-size: 21rpx;
-  letter-spacing: 2rpx;
-  text-transform: uppercase;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 70rpx;
+  text-align: center;
 }
 
 .spell-prompt {
-  display: block;
-  margin-top: 26rpx;
   color: #8FA99A;
-  font-size: 23rpx;
-}
-
-.spell-definition {
-  display: block;
-  margin-top: 16rpx;
-  color: #F4EFE2;
-  font-family: Georgia, serif;
-  font-size: 50rpx;
-  line-height: 1.3;
-}
-
-.spell-replay {
-  display: inline-flex;
-  align-items: center;
-  gap: 12rpx;
-  margin-top: 30rpx;
-  padding: 16rpx 24rpx;
-  border: 1rpx solid rgba(244, 239, 226, 0.24);
-  border-radius: 999rpx;
-  color: #F4EFE2;
-  font-size: 24rpx;
-}
-
-.replay-dot {
-  width: 12rpx;
-  height: 12rpx;
-  border-radius: 50%;
-  background: #E08A4A;
+  font-size: 21rpx;
+  letter-spacing: 3rpx;
+  text-transform: uppercase;
 }
 
 .spell-input {
   width: 100%;
-  box-sizing: border-box;
-  margin-top: 42rpx;
-  padding: 24rpx 26rpx;
-  border: 1rpx solid rgba(244, 239, 226, 0.28);
-  border-radius: 18rpx;
-  background: rgba(255, 255, 255, 0.07);
+  height: 150rpx;
+  margin-top: 10rpx;
+  padding: 0;
+  background: transparent;
   color: #F4EFE2;
   font-family: Georgia, serif;
-  font-size: 40rpx;
+  font-size: 70rpx;
+  font-weight: 700;
+  line-height: 150rpx;
+  text-align: center;
 }
 
 .spell-placeholder {
+  color: transparent;
+}
+
+.spell-definition-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 12rpx;
+  max-width: 640rpx;
+  margin-top: 8rpx;
+}
+
+.spell-definition-row.small {
+  margin-top: 28rpx;
+}
+
+.spell-pos {
+  flex: none;
+  color: #C9B99A;
+  font-size: 23rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  text-transform: uppercase;
+}
+
+.spell-definition {
+  color: #F4EFE2;
+  font-family: Georgia, serif;
+  font-size: 34rpx;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.spell-definition-row.small .spell-definition {
+  font-size: 28rpx;
+}
+
+.spell-definition-zh {
+  margin-top: 8rpx;
+  color: #C9B99A;
+  font-size: 24rpx;
+}
+
+.spell-hint {
+  margin-top: 30rpx;
+  padding: 20rpx 26rpx;
+  border: 1rpx dashed rgba(244, 239, 226, 0.22);
+  border-radius: 20rpx;
+}
+
+.spell-hint-text {
+  display: block;
+  color: #F4EFE2;
+  font-family: Georgia, serif;
+  font-size: 30rpx;
+  letter-spacing: 2rpx;
+}
+
+.spell-hint-roots {
+  display: block;
+  margin-top: 10rpx;
   color: #8FA99A;
-  font-size: 26rpx;
+  font-size: 21rpx;
+  line-height: 1.5;
 }
 
 .spell-feedback {
   display: block;
-  margin-top: 20rpx;
-  font-size: 26rpx;
+  margin-top: 22rpx;
+  color: #8FA99A;
+  font-size: 24rpx;
 }
 
 .spell-feedback.good {
-  color: #8FD0AE;
+  color: #4FD1B5;
 }
 
 .spell-feedback.bad {
   color: #E08A4A;
 }
 
-.spell-actions {
+.spell-segments {
   display: flex;
+  flex-direction: column;
   gap: 16rpx;
-  margin-top: 34rpx;
+  margin-top: 8rpx;
 }
 
-.spell-check,
-.spell-skip {
-  flex: 1;
-  padding: 24rpx;
-  border-radius: 999rpx;
-  font-size: 28rpx;
+.spell-attempt,
+.spell-answer {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2rpx;
+}
+
+.seg {
+  color: #F4EFE2;
+  font-family: Georgia, serif;
+  font-size: 62rpx;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 1rpx;
+}
+
+.seg.good {
+  color: #4FD1B5;
+}
+
+.seg.bad {
+  color: #E08A4A;
+}
+
+.seg-dot {
+  padding: 0 2rpx;
+  color: #5E7067;
+  font-size: 38rpx;
+}
+
+.spell-plain {
+  padding: 20rpx 0;
+}
+
+.spell-plain-word {
+  color: #F4EFE2;
+  font-family: Georgia, serif;
+  font-size: 62rpx;
   font-weight: 700;
 }
 
-.spell-check {
-  background: #E08A4A;
-  color: #101815;
+.spell-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-top: 24rpx;
+  padding: 12rpx 22rpx;
+  border: 1rpx solid rgba(244, 239, 226, 0.18);
+  border-radius: 999rpx;
+  color: #C9B99A;
+  font-size: 22rpx;
 }
 
-.spell-skip {
-  border: 1rpx solid rgba(244, 239, 226, 0.24);
-  background: rgba(244, 239, 226, 0.08);
+.replay-ipa {
+  color: #8FA99A;
+  font-family: Georgia, serif;
+  font-size: 24rpx;
+}
+
+.spell-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 24rpx 44rpx 36rpx;
+  padding-bottom: calc(36rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(13, 23, 19, 0) 0%, rgba(13, 23, 19, 0.94) 30%, #0D1713 100%);
+}
+
+.spell-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 560rpx;
+  margin: 0 auto;
+}
+
+.circle-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 92rpx;
+  height: 92rpx;
+  border: 1rpx solid rgba(244, 239, 226, 0.18);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
   color: #F4EFE2;
+  font-size: 34rpx;
+  line-height: 1;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.circle-button:active {
+  transform: scale(0.94);
+}
+
+.circle-button.ghost {
+  background: transparent;
+  color: #8FA99A;
+}
+
+.circle-speaker {
+  transform: scale(1.25);
+}
+
+.circle-button.primary {
+  border-color: #E08A4A;
+  background: #E08A4A;
+  color: #101815;
+  font-weight: 700;
 }
 
 .spell-empty {
-  margin-top: 180rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
   text-align: center;
 }
 
 .spell-empty-title {
-  display: block;
   color: #F4EFE2;
   font-family: Georgia, serif;
   font-size: 52rpx;
 }
 
 .spell-empty-body {
-  display: block;
   margin: 16rpx 0 40rpx;
   color: #C9B99A;
   font-size: 25rpx;
 }
 
-.spell-top-right {
-  display: flex;
-  align-items: center;
-  gap: 18rpx;
-}
-
-.spell-theme {
-  padding: 8rpx 16rpx;
-  border: 1rpx solid rgba(244, 239, 226, 0.24);
-  border-radius: 999rpx;
-  color: #C9B99A;
-  font-size: 20rpx;
+.spell-empty .spell-actions {
+  justify-content: center;
+  gap: 24rpx;
 }
 
 /* Paper / daylight theme */
@@ -223,20 +349,17 @@ page {
     linear-gradient(160deg, #FCFAF3 0%, #F6F3EA 58%, #EFE9DA 100%);
 }
 
-.spell.theme-light .spell-kicker {
+.spell.theme-light .spell-count,
+.spell.theme-light .spell-pos {
   color: #8A6A4F;
 }
 
-.spell.theme-light .spell-count,
-.spell.theme-light .spell-definition,
-.spell.theme-light .spell-empty-title {
-  color: #172B25;
+.spell.theme-light .spell-icon {
+  color: #8A978F;
 }
 
-.spell.theme-light .spell-close,
-.spell.theme-light .spell-prompt,
-.spell.theme-light .spell-empty-body {
-  color: #5E7067;
+.spell.theme-light .spell-icon.on {
+  color: #C05A2E;
 }
 
 .spell.theme-light .spell-progress {
@@ -259,28 +382,27 @@ page {
   color: #7A4524;
 }
 
-.spell.theme-light .spell-pos {
-  color: #476458;
+.spell.theme-light .spell-prompt,
+.spell.theme-light .spell-definition-zh,
+.spell.theme-light .spell-hint-roots {
+  color: #5E7067;
 }
 
-.spell.theme-light .spell-replay {
-  border-color: #DCDAD0;
-  background: #FFFCF4;
+.spell.theme-light .spell-input,
+.spell.theme-light .spell-definition,
+.spell.theme-light .spell-hint-text,
+.spell.theme-light .spell-plain-word,
+.spell.theme-light .spell-empty-title {
   color: #172B25;
 }
 
-.spell.theme-light .replay-dot {
-  background: #C05A2E;
-}
-
-.spell.theme-light .spell-input {
+.spell.theme-light .spell-hint {
   border-color: #DCDAD0;
   background: #FFFCF4;
-  color: #172B25;
 }
 
-.spell.theme-light .spell-placeholder {
-  color: #8A978F;
+.spell.theme-light .spell-feedback {
+  color: #5E7067;
 }
 
 .spell.theme-light .spell-feedback.good {
@@ -291,20 +413,53 @@ page {
   color: #C05A2E;
 }
 
-.spell.theme-light .spell-check {
-  background: #14634E;
-  color: #FFF;
-}
-
-.spell.theme-light .spell-skip {
-  border-color: #DCDAD0;
-  background: #FFFCF4;
+.spell.theme-light .seg {
   color: #172B25;
 }
 
-.spell.theme-light .spell-theme {
+.spell.theme-light .seg.good {
+  color: #14634E;
+}
+
+.spell.theme-light .seg.bad {
+  color: #C05A2E;
+}
+
+.spell.theme-light .seg-dot {
+  color: #B8B1A2;
+}
+
+.spell.theme-light .spell-replay {
   border-color: #DCDAD0;
   background: #FFFCF4;
   color: #5E7067;
 }
 
+.spell.theme-light .replay-ipa {
+  color: #5E7067;
+}
+
+.spell.theme-light .spell-bottom {
+  background: linear-gradient(180deg, rgba(246, 243, 234, 0) 0%, rgba(246, 243, 234, 0.94) 30%, #F6F3EA 100%);
+}
+
+.spell.theme-light .circle-button {
+  border-color: #DCDAD0;
+  background: #FFFCF4;
+  color: #172B25;
+}
+
+.spell.theme-light .circle-button.ghost {
+  background: transparent;
+  color: #8A978F;
+}
+
+.spell.theme-light .circle-button.primary {
+  border-color: #14634E;
+  background: #14634E;
+  color: #FFF;
+}
+
+.spell.theme-light .spell-empty-body {
+  color: #5E7067;
+}

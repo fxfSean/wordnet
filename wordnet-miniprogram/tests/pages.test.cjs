@@ -41,20 +41,25 @@ test("books page loads units and saves a range", () => {
   const page = mount("../miniprogram/pages/books/index.js", saved);
   page.onLoad();
   assert.equal(page.data.unitCount, Math.ceil(2809 / 50));
-  assert.equal(page.data.bookTitles.length, 11);
+  assert.equal(page.data.bookTitles.length, 18);
   assert.ok(page.data.bookTitles.includes("Academic English"));
+  assert.ok(page.data.bookTitles.includes("PEP Primary"));
+  assert.ok(page.data.bookTitles.includes("KET"));
+  assert.ok(page.data.bookTitles.includes("PET"));
   assert.ok(page.data.bookTitles.includes("CET-4"));
-  assert.equal(page.data.bookCovers.length, 11);
+  assert.equal(page.data.bookCovers.length, 18);
   assert.ok(page.data.bookCovers.some(row => row.selected));
   assert.ok(page.data.cardCount > 0);
   page.setStart({detail: {value: "2"}});
   page.setEnd({detail: {value: "3"}});
   page.setGoal({detail: {value: "2"}});
+  page.toggleSoundEffects({detail: {value: false}});
   page.save();
   assert.equal(saved.value.unitStart, 3);
   assert.equal(saved.value.unitEnd, 4);
   assert.equal(saved.value.goal, 30);
   assert.equal(saved.value.settings.groupSize, 20);
+  assert.equal(saved.value.settings.soundEffects, false);
   delete global.wx;
 });
 
@@ -92,8 +97,20 @@ test("spelling practice checks answers and advances", () => {
   assert.equal(page.data.checked, true);
   assert.equal(page.data.correct, true);
   assert.equal(page.data.correctCount, 1);
+  assert.ok(page.data.segments.length > 0);
+  assert.equal(page.data.answer.map(segment => segment.text).join(""), word);
+  assert.ok(page.data.attempt.every(segment => segment.tone === "good"));
   page.next();
   assert.ok(page.data.index === 1 || page.data.current === null);
+  if (page.data.current && /^[a-z]+$/.test(page.data.current.word)) {
+    const nextWord = page.data.current.word;
+    const wrong = nextWord.slice(0, -1) + (nextWord.endsWith("a") ? "b" : "a");
+    page.input({detail: {value: wrong}});
+    page.check();
+    assert.equal(page.data.correct, false);
+    assert.ok(page.data.attempt.some(segment => segment.tone === "bad"));
+    assert.equal(page.data.answer.map(segment => segment.text).join(""), nextWord);
+  }
   delete global.wx;
 });
 

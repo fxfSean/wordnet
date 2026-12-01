@@ -255,3 +255,18 @@ page {
   color: #FFF;
   font-weight: 700;
 }
+
+.sound-controls {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.sound-test {
+  padding: 6rpx 18rpx;
+  border: 1rpx solid #DCDAD0;
+  border-radius: 999rpx;
+  background: #FFFCF4;
+  color: #14634E;
+  font-size: 22rpx;
+}

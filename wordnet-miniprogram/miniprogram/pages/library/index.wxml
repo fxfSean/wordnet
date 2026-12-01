@@ -22,6 +22,7 @@
         <text class="word-hero-listen" bindtap="speakWord">Listen</text>
       </view>
       <text class="word-hero-word">{{selected.word}}</text>
+      <text class="word-hero-ipa" wx:if="{{selected.ipa}}">/{{selected.ipa}}/</text>
       <text class="word-hero-meta">{{selected.unitLabel}}</text>
       <view class="word-hero-actions">
         <button class="hero-button" bindtap="toggleSaved">{{selected.saved ? 'Saved' : 'Save word'}}</button>

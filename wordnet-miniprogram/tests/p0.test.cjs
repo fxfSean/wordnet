@@ -27,7 +27,9 @@ test("legacy state is migrated with settings, notes and review history", () => {
   assert.equal(state.unitStart, 1);
   assert.equal(state.unitEnd, 9999);
   assert.deepEqual(state.savedWords, ["bank"]);
-  assert.deepEqual(state.settings, {accent: "us", autoplay: true, groupSize: 20, theme: "dark"});
+  assert.deepEqual(state.settings, {
+    accent: "us", autoplay: true, groupSize: 20, theme: "dark", soundEffects: true,
+  });
   assert.deepEqual(state.notes, {});
   assert.deepEqual(state.savedSentences, []);
   assert.equal(state.history["2026-11-17"].reviewCount, 2);
@@ -38,6 +40,8 @@ test("theme preference defaults to dark and supports a light mode", () => {
   assert.equal(normalizeState({}).settings.theme, "dark");
   assert.equal(normalizeState({settings: {theme: "light"}}).settings.theme, "light");
   assert.equal(normalizeState({settings: {theme: "sepia"}}).settings.theme, "dark");
+  assert.equal(normalizeState({}).settings.soundEffects, true);
+  assert.equal(normalizeState({settings: {soundEffects: false}}).settings.soundEffects, false);
   assert.equal(themeClass("dark"), "theme-dark");
   assert.equal(themeClass("light"), "theme-light");
 });
@@ -144,12 +148,21 @@ test("audio URLs switch accent and encode sentences", () => {
 
 test("catalog carries book, unit and rich sense data", () => {
   assert.ok(words.length >= 2809);
-  assert.equal(books.length, 11);
+  assert.equal(books.length, 18);
   assert.equal(books[0].id, "basic_ngsl_1_2");
   assert.equal(books[0].unitCount, Math.ceil(2809 / books[0].unitSize));
   assert.ok(books.some(book => book.id === "nawl_1_2"));
   assert.ok(books.some(book => book.id === "tsl_1_2"));
   assert.ok(books.some(book => book.id === "bsl_1_2"));
+  assert.ok(books.some(book => book.id === "pep_primary"));
+  assert.ok(books.some(book => book.id === "yle_starters"));
+  assert.ok(books.some(book => book.id === "ket"));
+  assert.ok(books.some(book => book.id === "pet"));
+  assert.ok(books.some(book => book.id === "original_b2"));
+  const pep = books.find(book => book.id === "pep_primary");
+  assert.ok(pep);
+  assert.ok(cardsFor("pep_primary", 1, pep.unitCount).length > 0);
+  assert.ok(cardsFor("ket", 1, 1).length > 0);
   assert.ok(books.some(book => book.id === "cet4"));
   assert.ok(books.some(book => book.id === "cet6"));
   assert.ok(books.some(book => book.id === "kaoyan"));
@@ -158,6 +171,10 @@ test("catalog carries book, unit and rich sense data", () => {
   assert.equal(words[0].rank, 1);
   assert.equal(words[0].unit, 1);
   assert.ok(words[0].books.length >= 1);
+  assert.ok(words.some(word => word.ipa));
+  const be = words.find(word => word.word === "be");
+  assert.ok(be?.ipa);
+  assert.equal(cards.find(card => card.word === "be")?.ipa, be.ipa);
   for (const card of cards.slice(0, 50)) {
     assert.equal(card.book, "basic_ngsl_1_2");
     assert.ok(card.unit >= 1);

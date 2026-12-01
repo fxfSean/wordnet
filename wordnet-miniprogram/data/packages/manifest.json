@@ -1,52 +1,122 @@
 [
   {
+    "id": "pep_primary",
+    "title": "PEP Primary",
+    "file": "pep_primary.json.gz",
+    "bytes": 11994,
+    "sha256": "af8d4b60b4153bc3ab1675b8aa091b3a79b25df3f00e81ddd9d334e669de82a3",
+    "words": 644,
+    "newWords": 69,
+    "units": 13
+  },
+  {
+    "id": "yle_starters",
+    "title": "Primary Starter",
+    "file": "yle_starters.json.gz",
+    "bytes": 5101,
+    "sha256": "27a0b147bbd035301c65e1641f04a17ade1a3e28f03fcf321cd4a94e7c5bb1ab",
+    "words": 414,
+    "newWords": 20,
+    "units": 9
+  },
+  {
+    "id": "yle_movers",
+    "title": "Primary Mover",
+    "file": "yle_movers.json.gz",
+    "bytes": 6545,
+    "sha256": "6d77e1b8e31efda2fcfca40848bc7fb02253bd3ff501fb1ae79c4101ae0a8887",
+    "words": 337,
+    "newWords": 36,
+    "units": 7
+  },
+  {
+    "id": "yle_flyers",
+    "title": "Primary Flyer",
+    "file": "yle_flyers.json.gz",
+    "bytes": 8697,
+    "sha256": "0a31f2b20969cf3cb6c020f6695b5f56de7b0f6cddc33cd3f1b5c89729764466",
+    "words": 431,
+    "newWords": 49,
+    "units": 9
+  },
+  {
+    "id": "ket",
+    "title": "KET",
+    "file": "ket.json.gz",
+    "bytes": 31116,
+    "sha256": "167ac084177d5b966ecf761cd3aa5712e375c2e2b4de558b8c284772a9747f1e",
+    "words": 1482,
+    "newWords": 176,
+    "units": 30
+  },
+  {
+    "id": "pet",
+    "title": "PET",
+    "file": "pet.json.gz",
+    "bytes": 93431,
+    "sha256": "7d3c4206ab3313259a28afeafed23f86fae685255a6e3fba990122fc27113c19",
+    "words": 2230,
+    "newWords": 600,
+    "units": 45
+  },
+  {
+    "id": "original_b2",
+    "title": "Original English",
+    "file": "original_b2.json.gz",
+    "bytes": 168909,
+    "sha256": "4c267224e803d1b202ccc7e5d8ed46ad98525f36a3e27569aed33f2d2167097e",
+    "words": 2539,
+    "newWords": 1220,
+    "units": 51
+  },
+  {
     "id": "cet4",
     "title": "CET-4",
     "file": "cet4.json.gz",
-    "bytes": 136366,
-    "sha256": "cb119ae92e0d00701679b8b68e4304e3e105381f31aed0d7b8252700d1f475d2",
+    "bytes": 133377,
+    "sha256": "ce1b3224bf6ad8da7fa2ed463ad94cb944e68fec3f8ec427397c021d25a87ed0",
     "words": 4471,
-    "newWords": 821,
+    "newWords": 738,
     "units": 90
   },
   {
     "id": "cet6",
     "title": "CET-6",
     "file": "cet6.json.gz",
-    "bytes": 215564,
-    "sha256": "0a7357f40befbbf06949249072dec0dfc04bdc636ac886dfc49b695fffc46d41",
+    "bytes": 224341,
+    "sha256": "ca2fff841898ca7d11349d129668b36514399eeef4e97937bc2e7721140da566",
     "words": 3954,
-    "newWords": 1447,
+    "newWords": 1411,
     "units": 80
   },
   {
     "id": "kaoyan",
     "title": "Postgraduate",
     "file": "kaoyan.json.gz",
-    "bytes": 200697,
-    "sha256": "464de30d7691868d1e1d012a1eeb1ed5ce1de177884617031af38e94206f1b8a",
+    "bytes": 200938,
+    "sha256": "d2332b7f9fe827a3a5beb670d22c1931c1be21c68bdebfe0c5bd678313d5af84",
     "words": 5012,
-    "newWords": 1234,
+    "newWords": 1147,
     "units": 101
   },
   {
     "id": "ielts",
     "title": "IELTS",
     "file": "ielts.json.gz",
-    "bytes": 62254,
-    "sha256": "7fc7e7407ae92d4a0cb07f2097e896aab9c0afc39ede863417e057a69cde52b5",
+    "bytes": 63245,
+    "sha256": "c6563ba59aba611789abaa294c9f0a608b873b49d19241bf5048071aaee11cd9",
     "words": 1633,
-    "newWords": 424,
+    "newWords": 402,
     "units": 33
   },
   {
     "id": "toefl",
     "title": "TOEFL",
     "file": "toefl.json.gz",
-    "bytes": 695749,
-    "sha256": "b0fadbff05060d6acec61eee3aa7d7055cb183b68ae5c17f0e33f734ff160848",
+    "bytes": 736907,
+    "sha256": "fad32028e8856dfdbba82839edc057ff1f1525725be56255a0be172cd372093a",
     "words": 10020,
-    "newWords": 5489,
+    "newWords": 5410,
     "units": 201
   }
 ]

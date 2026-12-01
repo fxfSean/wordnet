@@ -1,43 +1,81 @@
 <view class="spell {{themeClass}}">
   <view class="spell-top">
-    <view>
-      <text class="spell-kicker">{{mode === 'listen' ? 'LISTENING PRACTICE' : 'SPELLING PRACTICE'}}</text>
-      <text class="spell-count">{{completed}} / {{total}}</text>
-    </view>
-    <view class="spell-top-right">
-      <text class="spell-theme" bindtap="toggleTheme">{{theme === 'dark' ? '☀ Light' : '☾ Dark'}}</text>
-      <text class="spell-close" bindtap="home">×</text>
+    <text class="spell-count">{{positionLabel}}</text>
+    <view class="spell-top-actions">
+      <text class="spell-icon" wx:if="{{!checked}}" bindtap="skip">»</text>
+      <text class="spell-icon {{saved ? 'on' : ''}}" bindtap="toggleSaved">{{saved ? '★' : '☆'}}</text>
+      <text class="spell-icon" bindtap="toggleTheme">{{theme === 'dark' ? '☀' : '☾'}}</text>
+      <text class="spell-icon" bindtap="home">×</text>
     </view>
   </view>
 
   <view class="spell-progress"><view class="spell-progress-fill" style="width: {{progressPercent}}%"></view></view>
 
-  <view class="spell-mode">
-    <text class="mode-tab {{mode === 'spell' ? 'on' : ''}}" data-mode="spell" bindtap="setMode">Spell</text>
-    <text class="mode-tab {{mode === 'listen' ? 'on' : ''}}" data-mode="listen" bindtap="setMode">Listen</text>
-  </view>
-
   <block wx:if="{{current}}">
+    <view class="spell-mode">
+      <text class="mode-tab {{mode === 'spell' ? 'on' : ''}}" data-mode="spell" bindtap="setMode">Spell</text>
+      <text class="mode-tab {{mode === 'listen' ? 'on' : ''}}" data-mode="listen" bindtap="setMode">Listen</text>
+    </view>
+
     <view class="spell-stage">
-      <text class="spell-pos">{{current.pos}} · Unit {{current.unit}}</text>
-      <block wx:if="{{mode === 'spell'}}">
-        <text class="spell-prompt">Type the word that matches this meaning</text>
-        <text class="spell-definition">{{current.definition}}</text>
+      <block wx:if="{{!checked}}">
+        <text class="spell-prompt">{{mode === 'listen' ? 'Listen and type the word' : 'Type the word'}} · Done to check</text>
+        <input class="spell-input" value="{{input}}" placeholder=" " placeholder-class="spell-placeholder"
+               bindinput="input" confirm-type="done" bindconfirm="check" cursor-spacing="40" />
+        <view class="spell-definition-row">
+          <text class="spell-pos">{{current.pos}}</text>
+          <text class="spell-definition">{{current.definition}}</text>
+        </view>
+        <text class="spell-definition-zh" wx:if="{{current.definitionZh}}">{{current.definitionZh}}</text>
+
+        <view class="spell-hint" wx:if="{{hintShown}}">
+          <text class="spell-hint-text">{{hint}}</text>
+          <text class="spell-hint-roots" wx:if="{{rootHint}}">{{rootHint}}</text>
+        </view>
+        <text class="spell-feedback" wx:if="{{feedback}}">{{feedback}}</text>
       </block>
+
       <block wx:else>
-        <text class="spell-prompt">Listen and type the word</text>
-        <view class="spell-replay" bindtap="replay"><text class="replay-dot"></text><text>Play again</text></view>
+        <view class="spell-segments" wx:if="{{segments.length}}">
+          <view class="spell-attempt" wx:if="{{!correct}}">
+            <block wx:for="{{attempt}}" wx:key="index">
+              <text class="seg {{item.tone}}">{{item.text}}</text>
+              <text class="seg-dot" wx:if="{{index < attempt.length - 1}}">·</text>
+            </block>
+          </view>
+          <view class="spell-answer">
+            <block wx:for="{{answer}}" wx:key="index">
+              <text class="seg good">{{item.text}}</text>
+              <text class="seg-dot" wx:if="{{index < answer.length - 1}}">·</text>
+            </block>
+          </view>
+        </view>
+        <view class="spell-plain" wx:else>
+          <text class="spell-plain-word">{{current.word}}</text>
+        </view>
+
+        <view class="spell-definition-row small">
+          <text class="spell-pos">{{current.pos}}</text>
+          <text class="spell-definition">{{current.definition}}</text>
+        </view>
+        <text class="spell-definition-zh" wx:if="{{current.definitionZh}}">{{current.definitionZh}}</text>
+        <text class="spell-feedback {{correct ? 'good' : 'bad'}}">{{feedback}}</text>
+        <view class="spell-replay" bindtap="replay">
+          <view class="speaker-icon"><view class="speaker-wave"></view></view>
+          <text>{{accentLabel}}</text>
+          <text class="replay-ipa" wx:if="{{current.ipa}}">/{{current.ipa}}/</text>
+        </view>
       </block>
+    </view>
 
-      <input class="spell-input" value="{{input}}" placeholder="Type the word" placeholder-class="spell-placeholder" bindinput="input" confirm-type="done" bindconfirm="check" />
-      <text class="spell-feedback {{correct ? 'good' : 'bad'}}" wx:if="{{checked}}">{{feedback}}</text>
-
-      <view class="spell-actions" wx:if="{{!checked}}">
-        <button class="spell-skip" bindtap="skip">Skip</button>
-        <button class="spell-check" bindtap="check">Check</button>
-      </view>
-      <view class="spell-actions" wx:else>
-        <button class="spell-check" bindtap="next">Next word</button>
+    <view class="spell-bottom">
+      <view class="spell-actions">
+        <view class="circle-button ghost" bindtap="home">×</view>
+        <view class="circle-button" wx:if="{{!checked && mode === 'listen'}}" bindtap="replay"><view class="speaker-icon circle-speaker"><view class="speaker-wave"></view></view></view>
+        <view class="circle-button" wx:if="{{!checked && mode === 'spell'}}" bindtap="showHint">?</view>
+        <view class="circle-button" wx:if="{{checked}}" bindtap="replay"><view class="speaker-icon circle-speaker"><view class="speaker-wave"></view></view></view>
+        <view class="circle-button primary" wx:if="{{!checked}}" bindtap="check">✓</view>
+        <view class="circle-button primary" wx:else bindtap="next">→</view>
       </view>
     </view>
   </block>
@@ -45,7 +83,9 @@
   <view wx:else class="spell-empty">
     <text class="spell-empty-title">Session complete</text>
     <text class="spell-empty-body">{{correctCount}} correct · {{total}} cards</text>
-    <button class="spell-check" bindtap="restart">Practice again</button>
-    <button class="spell-skip top-gap" bindtap="home">Back</button>
+    <view class="spell-actions">
+      <view class="circle-button primary" bindtap="restart">↻</view>
+      <view class="circle-button ghost" bindtap="home">×</view>
+    </view>
   </view>
 </view>

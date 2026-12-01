@@ -26,6 +26,7 @@ declare const wx: {
   hideLoading(): void;
   setNavigationBarColor?: (options: {frontColor: string; backgroundColor: string}) => void;
   setBackgroundColor?: (options: {backgroundColor: string}) => void;
+  hideKeyboard?: () => void;
   env?: {USER_DATA_PATH?: string};
   createInnerAudioContext?: () => {
     src: string;

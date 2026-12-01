@@ -20,6 +20,7 @@ export type Word = {
   unit: number;
   books: BookRef[];
   senses: Sense[];
+  ipa?: string;
   phrases?: Example[];
   roots?: Array<{form: string; meaning: string; kind?: string}>;
 };
@@ -30,6 +31,7 @@ export type Card = Sense & {
   rank: number;
   unit: number;
   books: BookRef[];
+  ipa?: string;
   phrases?: Example[];
   roots?: Array<{form: string; meaning: string; kind?: string}>;
 };
@@ -44,7 +46,7 @@ export type Book = {
   source: {name: string; version: string; license: string; url: string; authors?: string};
 };
 export type BookPackageEntry = {
-  word: string; rank: number; unit: number; senses: Sense[];
+  word: string; rank: number; unit: number; senses: Sense[]; ipa?: string;
   phrases?: Example[]; roots?: Array<{form: string; meaning: string; kind?: string}>;
 };
 export type BookPackage = {
@@ -60,7 +62,17 @@ export type ContentPackage = {
     roots?: Array<{form: string; meaning: string; kind?: string}>;
   }>;
 };
-type CatalogPayload = {words: Word[]; books: Book[]};
+type CatalogPayload = {
+  words: Array<{
+    word: string;
+    books: Array<[number, number]>;
+    senses: Sense[];
+    ipa?: string;
+    phrases?: Example[];
+    roots?: Array<{form: string; meaning: string; kind?: string}>;
+  }>;
+  books: Book[];
+};
 
 const fflate = require("./lib/fflate.js") as {
   gunzipSync(data: Uint8Array): Uint8Array;
@@ -97,8 +109,29 @@ function decodeBase64(input: string): Uint8Array {
 const encoded = require("./data/catalog.gz.js") as string;
 const payload = JSON.parse(fflate.strFromU8(fflate.gunzipSync(decodeBase64(encoded)))) as CatalogPayload;
 
-export const words = payload.words;
 export const books = payload.books;
+export const words: Word[] = payload.words.map(entry => {
+  const refs = entry.books.map(([index, rank]) => {
+    const book = payload.books[index];
+    return {
+      book: book?.id ?? "",
+      rank,
+      unit: book ? Math.floor((rank - 1) / book.unitSize) + 1 : 1,
+    };
+  });
+  const primary = refs[0] ?? {book: "", rank: 1, unit: 1};
+  return {
+    word: entry.word,
+    book: primary.book,
+    rank: primary.rank,
+    unit: primary.unit,
+    books: refs,
+    senses: entry.senses,
+    ipa: entry.ipa,
+    phrases: entry.phrases,
+    roots: entry.roots,
+  };
+});
 
 export const cards: Card[] = words.flatMap(entry =>
   entry.senses.filter(sense => sense.primary).map(sense => ({
@@ -109,6 +142,7 @@ export const cards: Card[] = words.flatMap(entry =>
     rank: entry.rank,
     unit: entry.unit,
     books: entry.books,
+    ipa: entry.ipa,
     phrases: entry.phrases,
     roots: entry.roots,
   }))
@@ -150,6 +184,7 @@ function addCard(word: Word, sense: Sense): void {
     rank: word.rank,
     unit: word.unit,
     books: word.books,
+    ipa: word.ipa,
     phrases: word.phrases,
     roots: word.roots,
   };
@@ -187,10 +222,12 @@ export function registerBookPackage(pkg: BookPackage): void {
     }
     if (entry.phrases?.length && !word.phrases?.length) word.phrases = entry.phrases;
     if (entry.roots?.length && !word.roots?.length) word.roots = entry.roots;
+    if (entry.ipa && !word.ipa) word.ipa = entry.ipa;
     applyContent(word);
     for (const card of cardsByWord.get(word.word) ?? []) {
       if (entry.phrases?.length && !card.phrases?.length) card.phrases = entry.phrases;
       if (entry.roots?.length && !card.roots?.length) card.roots = entry.roots;
+      if (entry.ipa && !card.ipa) card.ipa = entry.ipa;
     }
   }
 

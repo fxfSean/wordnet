@@ -1,0 +1,9 @@
+CEFR-J Vocabulary Profile (ver 1.5)
+
+Copyright belongs to Tono Laboratory at Tokyo University of Foreign Studies.
+The CEFR-J vocabulary and grammar profile datasets can be used for research and
+commercial purposes with no charge, provided that the dataset is cited properly.
+
+Cite: Tono, Y. (ed.) The CEFR-J Handbook. Taishukan Publishing.
+https://www.cefr-j.org/
+https://github.com/openlanguageprofiles/olp-en-cefrj

@@ -1,10 +1,10 @@
 {
-  "version": 1,
+  "version": 2,
   "file": "content.json.gz",
-  "bytes": 514389,
-  "sha256": "f4c943ebf6d71ceb72fbc5fd3f633a5194e7205a6f6a3489e62eb050ebb929e5",
-  "words": 8186,
+  "bytes": 514622,
+  "sha256": "07e195e8df98a3b2a5d6ac2b0a08fd2a86d4da248b9648692d1f18afe4c9b656",
+  "words": 8205,
   "phraseWords": 7287,
-  "rootWords": 4003,
+  "rootWords": 4022,
   "maxPhrases": 6
 }

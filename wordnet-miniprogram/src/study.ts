@@ -8,7 +8,7 @@ export type DayStat = {
 };
 export type Accent = "us" | "uk";
 export type Theme = "dark" | "light";
-export type Settings = {accent: Accent; autoplay: boolean; groupSize: number; theme: Theme};
+export type Settings = {accent: Accent; autoplay: boolean; groupSize: number; theme: Theme; soundEffects: boolean};
 export type SavedSentence = {en: string; zh?: string; word: string; pos: string};
 export type StudyState = {
   progress: Record<string, ReviewState>;
@@ -36,7 +36,7 @@ export function defaultState(): StudyState {
     savedWords: [],
     notes: {},
     savedSentences: [],
-    settings: {accent: "us", autoplay: true, groupSize: 20, theme: "dark"},
+    settings: {accent: "us", autoplay: true, groupSize: 20, theme: "dark", soundEffects: true},
     book: DEFAULT_BOOK,
     unitStart: 1,
     unitEnd: MAX_UNIT,
@@ -142,6 +142,9 @@ export function normalizeState(value: unknown): StudyState {
       autoplay: typeof rawSettings.autoplay === "boolean" ? rawSettings.autoplay : fallback.settings.autoplay,
       groupSize: Math.max(1, Math.min(100, Math.floor(numberOr(rawSettings.groupSize, fallback.settings.groupSize)))),
       theme,
+      soundEffects: typeof rawSettings.soundEffects === "boolean"
+        ? rawSettings.soundEffects
+        : fallback.settings.soundEffects,
     },
     book: typeof state.book === "string" && state.book ? state.book : fallback.book,
     unitStart,

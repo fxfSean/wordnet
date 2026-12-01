@@ -13,6 +13,12 @@ type InnerAudio = {
 
 let audio: InnerAudio | undefined;
 let failed = false;
+export type Effect = "correct" | "wrong";
+const effectPlayers: Partial<Record<Effect, InnerAudio>> = {};
+const effectFiles: Record<Effect, string> = {
+  correct: "/assets/audio/correct.wav",
+  wrong: "/assets/audio/wrong.wav",
+};
 
 function player(): InnerAudio | undefined {
   if (audio) return audio;
@@ -60,10 +66,37 @@ export function playSentence(sentence: string): void {
   playUrl(sentenceAudioUrl(sentence));
 }
 
+/** Play a short local feedback sound for spelling practice. */
+export function playEffect(kind: Effect): void {
+  const factory = (wx as unknown as {createInnerAudioContext?: () => InnerAudio}).createInnerAudioContext;
+  if (typeof factory !== "function") return;
+  let instance = effectPlayers[kind];
+  if (!instance) {
+    instance = factory();
+    instance.volume = 0.8;
+    instance.obeyMuteSwitch = false;
+    instance.src = effectFiles[kind];
+    effectPlayers[kind] = instance;
+  }
+  try {
+    instance.stop();
+    instance.play();
+  } catch {
+    // Feedback sounds are optional; never interrupt the exercise with a toast.
+  }
+}
+
 export function stopAudio(): void {
   try {
     audio?.stop();
   } catch {
     // The player may already be released on a previous page.
+  }
+  for (const instance of Object.values(effectPlayers)) {
+    try {
+      instance?.stop();
+    } catch {
+      // Ignore a disposed effect player.
+    }
   }
 }

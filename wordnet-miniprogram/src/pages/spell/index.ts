@@ -1,8 +1,13 @@
-import {books, bookById, cardsFor, type Card} from "../../catalog";
-import {readState} from "../../local-store";
-import {playWord, stopAudio} from "../../audio";
+import {books, bookById, cardByKey, cardsFor, type Card} from "../../catalog";
+import {readState, writeState} from "../../local-store";
+import {playEffect, playWord, stopAudio} from "../../audio";
 import {ensureBookPackage} from "../../book-packages";
-import {applyChrome, themeClass, themeLabel, toggleTheme} from "../../theme";
+import {ensureContentPackage} from "../../content-package";
+import {applyChrome, themeClass, toggleTheme} from "../../theme";
+import {
+  answerSegments, attemptSegments, hintFor, rootHintFor, segmentWord,
+  type AttemptSegment, type Segment,
+} from "../../segments";
 import type {Theme} from "../../study";
 
 function practiceCards(mode: string): Card[] {
@@ -21,13 +26,20 @@ function practiceCards(mode: string): Card[] {
   });
 }
 
+function positionLabel(index: number, total: number): string {
+  return total ? (index + 1) + " / " + total : "0 / 0";
+}
+
 Page({
   data: {
     mode: "spell" as "spell" | "listen", queue: [] as Card[], index: 0,
     current: null as Card | null, input: "", checked: false, correct: false,
     feedback: "", total: 0, completed: 0, correctCount: 0, progressPercent: 0,
     accent: "us", empty: "No cards in this range.",
-    theme: "dark" as Theme, themeClass: "theme-dark", themeLabel: "Light",
+    theme: "dark" as Theme, themeClass: "theme-dark",
+    soundEffects: true, positionLabel: "0 / 0",
+    segments: [] as Segment[], attempt: [] as AttemptSegment[], answer: [] as AttemptSegment[],
+    hint: "", rootHint: "", hintShown: false, saved: false,
   },
   onLoad(options: {mode?: string}) {
     this.setData({mode: options.mode === "listen" ? "listen" : "spell"});
@@ -35,14 +47,19 @@ Page({
     ensureBookPackage(readState().book).then(loaded => {
       if (loaded) this.load();
     });
+    ensureContentPackage().then(loaded => {
+      if (loaded) this.refreshSegments();
+    });
   },
   load() {
     const queue = practiceCards(this.data.mode);
     const state = readState();
+    const current = queue[0] ?? null;
+    const segments = current ? segmentWord(current.word, current.roots) : [];
     this.setData({
       queue,
       index: 0,
-      current: queue[0] ?? null,
+      current,
       input: "",
       checked: false,
       correct: false,
@@ -50,14 +67,22 @@ Page({
       total: queue.length,
       completed: 0,
       correctCount: 0,
-      progressPercent: 0,
+      progressPercent: queue.length ? Math.round(1 / queue.length * 100) : 0,
+      positionLabel: positionLabel(0, queue.length),
       accent: state.settings.accent,
       theme: state.settings.theme,
       themeClass: themeClass(state.settings.theme),
-      themeLabel: themeLabel(state.settings.theme),
+      soundEffects: state.settings.soundEffects,
+      segments,
+      attempt: [],
+      answer: [],
+      hint: hintFor(segments),
+      rootHint: current ? rootHintFor(current.roots) : "",
+      hintShown: false,
+      saved: current ? state.savedWords.includes(current.word) : false,
     });
     applyChrome(state.settings.theme, true);
-    if (queue[0] && this.data.mode === "listen") this.replay();
+    if (current && this.data.mode === "listen") this.replay();
   },
   onShow() {
     applyChrome(readState().settings.theme, true);
@@ -65,36 +90,78 @@ Page({
   },
   onHide() { stopAudio(); },
   onUnload() { stopAudio(); },
+  refreshSegments() {
+    const current = this.data.current;
+    if (!current) return;
+    const fresh = cardByKey(current.key);
+    if (!fresh) return;
+    const updated = {...fresh, unit: current.unit};
+    const segments = segmentWord(updated.word, updated.roots);
+    const state = readState();
+    this.setData({
+      current: updated,
+      segments,
+      attempt: this.data.checked ? attemptSegments(updated.word, this.data.input, segments) : [],
+      answer: this.data.checked ? answerSegments(segments) : [],
+      hint: hintFor(segments),
+      rootHint: rootHintFor(updated.roots),
+      saved: state.savedWords.includes(updated.word),
+    });
+  },
   setMode(event: WeChatTapEvent) {
     const mode = event.currentTarget.dataset.mode === "listen" ? "listen" : "spell";
     this.setData({mode});
     this.load();
   },
   input(event: WeChatInputEvent) {
-    this.setData({input: event.detail.value});
+    this.setData({input: event.detail.value, feedback: ""});
   },
   replay() {
     const current = this.data.current;
     if (current) playWord(current.word, this.data.accent === "uk" ? "uk" : "us");
   },
+  showHint() {
+    this.setData({hintShown: !this.data.hintShown});
+  },
   check() {
     const current = this.data.current;
     if (!current || this.data.checked) return;
-    const answer = this.data.input.trim().toLowerCase();
-    const correct = answer === current.word.toLowerCase();
+    const raw = this.data.input.trim();
+    if (!raw) {
+      this.setData({feedback: "Type the word first"});
+      return;
+    }
+    const normalized = raw.toLowerCase().replace(/\s+/g, "");
+    const correct = normalized === current.word.toLowerCase();
+    const segments = this.data.segments.length ? this.data.segments : segmentWord(current.word, current.roots);
     this.setData({
       checked: true,
       correct,
-      feedback: correct ? "Correct — " + current.word : "Answer: " + current.word,
+      segments,
+      attempt: attemptSegments(current.word, raw, segments),
+      answer: answerSegments(segments),
+      feedback: correct ? "Correct" : segments.length ? "Not quite" : "Answer: " + current.word,
+      hintShown: false,
     });
+    wx.hideKeyboard?.();
     if (correct) this.setData({correctCount: this.data.correctCount + 1});
+    if (this.data.soundEffects) playEffect(correct ? "correct" : "wrong");
     playWord(current.word, this.data.accent === "uk" ? "uk" : "us");
   },
   skip() {
     const current = this.data.current;
     if (!current) return;
     if (!this.data.checked) {
-      this.setData({checked: true, correct: false, feedback: "Answer: " + current.word});
+      const segments = this.data.segments.length ? this.data.segments : segmentWord(current.word, current.roots);
+      this.setData({
+        checked: true, correct: false, segments,
+        attempt: [], answer: answerSegments(segments),
+        feedback: segments.length ? "Not quite" : "Answer: " + current.word,
+        hintShown: false,
+      });
+      wx.hideKeyboard?.();
+      if (this.data.soundEffects) playEffect("wrong");
+      playWord(current.word, this.data.accent === "uk" ? "uk" : "us");
       return;
     }
     this.next();
@@ -102,25 +169,54 @@ Page({
   next() {
     const nextIndex = this.data.index + 1;
     if (nextIndex >= this.data.queue.length) {
-      this.setData({current: null, completed: this.data.total, progressPercent: 100});
+      this.setData({
+        current: null, completed: this.data.total, progressPercent: 100,
+        positionLabel: positionLabel(this.data.total - 1, this.data.total),
+      });
       return;
     }
+    const card = this.data.queue[nextIndex];
+    const state = readState();
+    const segments = segmentWord(card.word, card.roots);
     this.setData({
       index: nextIndex,
-      current: this.data.queue[nextIndex],
+      current: card,
       input: "",
       checked: false,
       correct: false,
       feedback: "",
       completed: this.data.completed + 1,
-      progressPercent: Math.round(nextIndex / this.data.total * 100),
+      progressPercent: Math.round((nextIndex + 1) / this.data.total * 100),
+      positionLabel: positionLabel(nextIndex, this.data.total),
+      segments,
+      attempt: [],
+      answer: [],
+      hint: hintFor(segments),
+      rootHint: rootHintFor(card.roots),
+      hintShown: false,
+      saved: state.savedWords.includes(card.word),
     });
     if (this.data.mode === "listen") this.replay();
+  },
+  toggleSaved() {
+    const current = this.data.current;
+    if (!current) return;
+    const state = readState();
+    const saved = !state.savedWords.includes(current.word);
+    const savedWords = saved
+      ? [...state.savedWords, current.word]
+      : state.savedWords.filter(word => word !== current.word);
+    try {
+      writeState({...state, savedWords});
+      this.setData({saved});
+    } catch {
+      wx.showToast({title: "Could not update saved words", icon: "none"});
+    }
   },
   restart() { this.load(); },
   home() { wx.navigateBack(); },
   toggleTheme() {
     const theme = toggleTheme(this.data.theme, true);
-    this.setData({theme, themeClass: themeClass(theme), themeLabel: themeLabel(theme)});
+    this.setData({theme, themeClass: themeClass(theme)});
   },
 });

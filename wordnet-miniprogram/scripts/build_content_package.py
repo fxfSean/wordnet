@@ -35,7 +35,7 @@ CATALOG = ROOT / "miniprogram/data/catalog.gz.js"
 PHRASES = ROOT / "data/wordlists/phrases.json"
 OUT = ROOT / "data/packages"
 MAX_PHRASES = 6
-VERSION = 1
+VERSION = 2
 
 
 def catalog_words() -> list[str]:

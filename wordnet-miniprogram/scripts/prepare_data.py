@@ -20,6 +20,7 @@ from pathlib import Path
 
 import extra_books
 import exam_books
+import cambridge_books
 from roots_data import Roots
 from wordnet_lookup import WordNet
 from wordnet_relations import build_relations
@@ -29,6 +30,7 @@ PIPELINE = ROOT.parent / "vocab-pipeline"
 SOURCE = PIPELINE / "data/interim/learner-preview.jsonl"
 OUTPUT = ROOT / "miniprogram/data/catalog.gz.js"
 LEGACY_OUTPUTS = [ROOT / "miniprogram/data/catalog.js", ROOT / "miniprogram/data/books.js"]
+IPA_SOURCE = ROOT / "data/wordlists/ipa_us.json"
 
 BOOK_ID = "basic_ngsl_1_2"
 BOOK_TITLE = "General English"
@@ -81,6 +83,16 @@ def rank_for(word: dict, fallback: int) -> int:
         if link.get("book_id") == BOOK_ID and isinstance(link.get("rank"), int):
             return link["rank"]
     return fallback
+
+
+def load_ipa() -> dict[str, str]:
+    if not IPA_SOURCE.exists():
+        return {}
+    try:
+        return json.loads(IPA_SOURCE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        print("warning: could not read ipa_us.json; IPA will be omitted")
+        return {}
 
 
 def source_for(word: dict) -> dict:
@@ -154,6 +166,7 @@ def build() -> None:
     pipeline_words = load_words()
     example_zh = load_jsonl(PIPELINE / "data/interim/example-zh.jsonl")
     definition_zh = load_jsonl(PIPELINE / "data/interim/definition-zh.jsonl")
+    ipa_map = load_ipa()
 
     sense_ids = [
         sense["sense_id"]
@@ -267,6 +280,62 @@ def build() -> None:
             "source": book["source"],
         })
 
+    for book in cambridge_books.BOOKS:
+        rows = cambridge_books.read_rows(book)
+        if wordnet is not None and book.get("order", "frequency") == "frequency":
+            rows.sort(key=lambda item: (-wordnet.score(item[0]), item[1]))
+        core = rows[:book["core_size"]]
+        matched = 0
+        added_words = 0
+        for word, _source_rank in core:
+            entry = catalog_by_word.get(word)
+            if entry is not None and not entry["senses"]:
+                continue
+            if entry is None:
+                if added_words >= book.get("new_word_budget", 0) or wordnet is None:
+                    continue
+                senses = wordnet.lookup(word)[:MAX_EXTRA_SENSES]
+                if not senses:
+                    continue
+                for sense in senses:
+                    translation = definition_zh.get(sense["definition"])
+                    if translation:
+                        sense["definitionZh"] = translation
+                    for example in sense.get("examples", []):
+                        translated = example_zh.get(example["en"])
+                        if translated:
+                            example["zh"] = translated
+                entry = {
+                    "word": word,
+                    "book": book["id"],
+                    "rank": matched + 1,
+                    "unit": matched // UNIT_SIZE + 1,
+                    "books": [],
+                    "senses": senses,
+                }
+                word_roots = roots.lookup(word)
+                if word_roots:
+                    entry["roots"] = word_roots
+                catalog_by_word[word] = entry
+                catalog.append(entry)
+                added_words += 1
+            matched += 1
+            entry["books"].append({
+                "book": book["id"],
+                "rank": matched,
+                "unit": (matched - 1) // UNIT_SIZE + 1,
+            })
+        books.append({
+            "id": book["id"],
+            "title": book["title"],
+            "subtitle": book["subtitle"],
+            "description": book["description"],
+            "wordCount": matched,
+            "unitSize": UNIT_SIZE,
+            "unitCount": (matched + UNIT_SIZE - 1) // UNIT_SIZE,
+            "source": book["source"],
+        })
+
     exam_counts = {book["id"]: 0 for book in exam_books.BOOKS}
     exam_candidates: dict[str, set[str]] = {}
     for book in exam_books.BOOKS:
@@ -358,7 +427,32 @@ def build() -> None:
     catalog.sort(key=lambda entry: (book_order.get(entry["book"], 99), entry["rank"], entry["word"]))
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    payload = {"words": catalog, "books": books}
+    for entry in catalog:
+        ipa = ipa_map.get(entry["word"])
+        if ipa:
+            entry["ipa"] = ipa
+        for sense in entry["senses"]:
+            if len(sense.get("derivatives", [])) > 5:
+                sense["derivatives"] = sense["derivatives"][:5]
+    book_index = {book["id"]: index for index, book in enumerate(books)}
+    serialized = []
+    for entry in catalog:
+        row = {
+            "word": entry["word"],
+            "books": [
+                [book_index[ref["book"]], ref["rank"]]
+                for ref in entry["books"]
+            ],
+            "senses": entry["senses"],
+        }
+        if entry.get("ipa"):
+            row["ipa"] = entry["ipa"]
+        if entry.get("phrases"):
+            row["phrases"] = entry["phrases"]
+        if entry.get("roots"):
+            row["roots"] = entry["roots"]
+        serialized.append(row)
+    payload = {"words": serialized, "books": books}
     raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     compressed = gzip.compress(raw, 9, mtime=0)
     encoded = base64.b64encode(compressed).decode("ascii")

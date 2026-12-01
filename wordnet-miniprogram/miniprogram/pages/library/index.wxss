@@ -60,6 +60,15 @@ page {
   font-size: 22rpx;
 }
 
+.word-hero-ipa {
+  display: block;
+  margin-top: 8rpx;
+  color: rgba(244, 239, 226, 0.72);
+  font-family: Georgia, serif;
+  font-size: 28rpx;
+  letter-spacing: 0.5rpx;
+}
+
 .word-hero-actions {
   display: flex;
   gap: 14rpx;
@@ -163,6 +172,10 @@ page {
 .theme-light .word-hero-kicker,
 .theme-light .word-hero-meta {
   color: #8A6A4F;
+}
+
+.theme-light .word-hero-ipa {
+  color: #5E7067;
 }
 
 .theme-light .word-hero-word {
